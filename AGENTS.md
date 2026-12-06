@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- AI calls go through `@lovable.dev/ai-gateway` in `src/lib/*.server.ts`, streamed and read to the end on the server. Why: buffered calls can outlast the request timeout.
+- PDFs are read to text in the browser (pdfjs-dist, imported inside the handler); the server only receives text. Why: keeps uploads small and pdfjs out of the server bundle.
+- Any URL fetched for a visitor must pass `checkPublicUrl` on every redirect hop. Why: the fetch endpoint is public.
+- Recoverable failures return `{ ok: false, error }` with Spanish, user-facing copy; details are logged on the server only.
