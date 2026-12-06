@@ -32,10 +32,10 @@ export const Route = createFileRoute("/")({
 type Mode = "texto" | "enlace" | "pdf" | "buscar";
 
 const MODES = [
-  { id: "texto", label: "TEXTO", Icon: FileText },
-  { id: "enlace", label: "ENLACE", Icon: LinkIcon },
-  { id: "pdf", label: "PDF", Icon: FileText },
   { id: "buscar", label: "BUSCAR", Icon: Search },
+  { id: "enlace", label: "ENLACE", Icon: LinkIcon },
+  { id: "texto", label: "TEXTO", Icon: FileText },
+  { id: "pdf", label: "PDF", Icon: FileText },
 ] as const satisfies ReadonlyArray<{ id: Mode; label: string; Icon: typeof FileText }>;
 
 type PdfState =
@@ -57,7 +57,7 @@ function toPlainText({ result }: Outcome): string {
 }
 
 function Index() {
-  const [mode, setMode] = useState<Mode>("texto");
+  const [mode, setMode] = useState<Mode>("buscar");
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
   const [query, setQuery] = useState("");
