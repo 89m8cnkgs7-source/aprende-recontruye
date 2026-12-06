@@ -72,6 +72,10 @@ function Index() {
   const [copied, setCopied] = useState(false);
   const [pdfFile, setPdfFile] = useState<PdfFile>({ status: "preparing" });
 
+  // Phones block downloads from a page shown inside another page (the editor's preview).
+  const [embedded, setEmbedded] = useState(false);
+  useEffect(() => setEmbedded(window.self !== window.top), []);
+
   const fileRef = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const resultRef = useRef<HTMLElement>(null);
@@ -431,6 +435,12 @@ function Index() {
                 NUEVO
               </button>
             </div>
+            {embedded && pdfFile.status === "ready" && (
+              <p className="mt-4 text-xs leading-5 text-muted-foreground">
+                Si el PDF no se descarga aquí, es porque estás en la vista previa: abre la app en
+                su propia pestaña y vuelve a intentarlo.
+              </p>
+            )}
             {pdfFile.status === "failed" && (
               <p role="status" className="mt-4 text-xs leading-5 text-muted-foreground">
                 No se pudo preparar el PDF. Usa COPIAR para llevarte el resultado.
