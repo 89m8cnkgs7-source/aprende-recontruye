@@ -1,12 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { FileText, Link as LinkIcon, Search, Upload } from "lucide-react";
+import { Download, FileText, Link as LinkIcon, Search, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
+import { deliverFile } from "@/lib/download";
 import { MAX_PDF_BYTES, extractPdfText } from "@/lib/pdf-text";
 import { reconstruct } from "@/lib/reconstruct.functions";
 import type { Reconstruction } from "@/lib/reconstruct.shared";
+import { buildReconstructionPdf, pdfFileName } from "@/lib/reconstruction-pdf";
 import { cn } from "@/lib/utils";
 
 const TAGLINE = "Comprende cómo funciona realmente cualquier tema.";
@@ -45,8 +47,11 @@ type PdfState =
 
 type Outcome = { result: Reconstruction; truncated: boolean };
 
+// The result's PDF is built as soon as the result arrives, so the button only hands it over.
+type PdfFile = { status: "preparing" } | { status: "ready"; blob: Blob } | { status: "failed" };
+
 const BOX =
-  "h-56 w-full rounded-2xl border border-border bg-background text-sm text-foreground transition-colors focus-within:border-ring";
+  "w-full rounded-2xl border border-border bg-background text-sm text-foreground transition-colors focus-within:border-ring";
 const CHIP =
   "inline-flex h-9 items-center gap-2.5 rounded-[10px] border px-[17px] text-xs font-medium tracking-[0.2em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 const CHIP_IDLE =
@@ -65,8 +70,10 @@ function Index() {
   const [error, setError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [copied, setCopied] = useState(false);
+  const [pdfFile, setPdfFile] = useState<PdfFile>({ status: "preparing" });
 
   const fileRef = useRef<HTMLInputElement>(null);
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const resultRef = useRef<HTMLElement>(null);
 
   const reconstructFn = useServerFn(reconstruct);
@@ -81,6 +88,29 @@ function Index() {
 
   useEffect(() => {
     if (outcome) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [outcome]);
+
+  // The text box starts small and grows with what is pasted, up to its max height.
+  useEffect(() => {
+    const box = textRef.current;
+    if (!box) return;
+    box.style.height = "auto";
+    box.style.height = `${box.scrollHeight + 2}px`;
+  }, [text, mode]);
+
+  useEffect(() => {
+    if (!outcome) return;
+    let current = true;
+    setPdfFile({ status: "preparing" });
+    buildReconstructionPdf(outcome.result)
+      .then((blob) => current && setPdfFile({ status: "ready", blob }))
+      .catch((cause: unknown) => {
+        console.error(cause);
+        if (current) setPdfFile({ status: "failed" });
+      });
+    return () => {
+      current = false;
+    };
   }, [outcome]);
 
   function selectMode(next: Mode) {
@@ -210,13 +240,15 @@ function Index() {
           <div id="panel-contenido" role="tabpanel" aria-labelledby={`tab-${mode}`} className="mt-5">
             {mode === "texto" && (
               <textarea
+                ref={textRef}
+                rows={3}
                 aria-label="Contenido"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Pega aquí tu contenido..."
                 className={cn(
                   BOX,
-                  "block resize-none p-[17px] leading-6 outline-hidden placeholder:text-faint-foreground focus:border-ring",
+                  "block max-h-80 min-h-[106px] resize-none overflow-y-auto p-[17px] leading-6 outline-hidden placeholder:text-faint-foreground focus:border-ring",
                 )}
               />
             )}
@@ -270,7 +302,7 @@ function Index() {
                     onClick={() => fileRef.current?.click()}
                     className={cn(
                       BOX,
-                      "flex flex-col items-center justify-center gap-3 px-6 text-faint-foreground hover:border-ring hover:text-subtle-foreground focus-visible:border-ring focus-visible:outline-hidden",
+                      "flex h-[106px] flex-col items-center justify-center gap-3 px-6 text-faint-foreground hover:border-ring hover:text-subtle-foreground focus-visible:border-ring focus-visible:outline-hidden",
                     )}
                   >
                     <Upload className="size-5" aria-hidden="true" />
@@ -278,7 +310,7 @@ function Index() {
                   </button>
                 ) : (
                   <div
-                    className={cn(BOX, "flex flex-col items-center justify-center gap-4 px-6 text-center")}
+                    className={cn(BOX, "flex flex-col items-center justify-center gap-4 px-6 py-6 text-center")}
                   >
                     <FileText className="size-5 text-subtle-foreground" aria-hidden="true" />
                     <div className="min-w-0 max-w-full">
@@ -380,10 +412,30 @@ function Index() {
               <button type="button" onClick={copyResult} className={cn(CHIP, CHIP_IDLE)}>
                 {copied ? "COPIADO" : "COPIAR"}
               </button>
+              {pdfFile.status !== "failed" && (
+                <button
+                  type="button"
+                  disabled={pdfFile.status !== "ready"}
+                  onClick={() => {
+                    if (pdfFile.status === "ready") {
+                      void deliverFile(pdfFile.blob, pdfFileName(outcome.result.titulo));
+                    }
+                  }}
+                  className={cn(CHIP, CHIP_IDLE, "disabled:opacity-50")}
+                >
+                  <Download className="size-3.5 shrink-0" aria-hidden="true" />
+                  {pdfFile.status === "ready" ? "DESCARGAR PDF" : "PREPARANDO PDF..."}
+                </button>
+              )}
               <button type="button" onClick={startOver} className={cn(CHIP, CHIP_IDLE)}>
                 NUEVO
               </button>
             </div>
+            {pdfFile.status === "failed" && (
+              <p role="status" className="mt-4 text-xs leading-5 text-muted-foreground">
+                No se pudo preparar el PDF. Usa COPIAR para llevarte el resultado.
+              </p>
+            )}
           </section>
         )}
       </div>

@@ -35,3 +35,4 @@ use the editor.
 - PDFs are read to text in the browser (pdfjs-dist, imported inside the handler); the server only receives text. Why: keeps uploads small and pdfjs out of the server bundle.
 - Any URL fetched for a visitor must pass `checkPublicUrl` on every redirect hop. Why: the fetch endpoint is public.
 - Recoverable failures return `{ ok: false, error }` with Spanish, user-facing copy; details are logged on the server only.
+- The result PDF is built in the browser from the data (pdf-lib + embedded DejaVu fonts) as soon as a result arrives; the button only hands over the ready blob via `deliverFile`. Why: phones drop downloads started after an await, and standard PDF fonts lack the diagrams' arrows.
