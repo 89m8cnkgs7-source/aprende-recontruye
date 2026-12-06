@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { FileText, Link as LinkIcon, Upload } from "lucide-react";
+import { FileText, Link as LinkIcon, Search, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 import { MAX_PDF_BYTES, extractPdfText } from "@/lib/pdf-text";
@@ -29,12 +29,13 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Mode = "texto" | "enlace" | "pdf";
+type Mode = "texto" | "enlace" | "pdf" | "buscar";
 
 const MODES = [
   { id: "texto", label: "TEXTO", Icon: FileText },
   { id: "enlace", label: "ENLACE", Icon: LinkIcon },
   { id: "pdf", label: "PDF", Icon: FileText },
+  { id: "buscar", label: "BUSCAR", Icon: Search },
 ] as const satisfies ReadonlyArray<{ id: Mode; label: string; Icon: typeof FileText }>;
 
 type PdfState =
@@ -59,6 +60,7 @@ function Index() {
   const [mode, setMode] = useState<Mode>("texto");
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
+  const [query, setQuery] = useState("");
   const [pdf, setPdf] = useState<PdfState>({ status: "empty" });
   const [error, setError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -126,6 +128,12 @@ function Index() {
       return mutation.mutate({ data: { kind: "link", url: url.trim() } });
     }
 
+    if (mode === "buscar") {
+      if (query.trim() === "") return setError("Escribe primero qué quieres buscar.");
+      setOutcome(null);
+      return mutation.mutate({ data: { kind: "search", query: query.trim() } });
+    }
+
     if (mode === "pdf" && pdf.status === "reading") {
       return setError("Espera a que termine de leerse el PDF.");
     }
@@ -151,6 +159,7 @@ function Index() {
   function startOver() {
     setText("");
     setUrl("");
+    setQuery("");
     setPdf({ status: "empty" });
     setError(null);
     setOutcome(null);
@@ -224,6 +233,21 @@ function Index() {
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   placeholder="Pega aquí el enlace..."
+                  className="w-full bg-transparent leading-6 outline-hidden placeholder:text-faint-foreground"
+                />
+              </label>
+            )}
+
+            {mode === "buscar" && (
+              <label className={cn(BOX, "block cursor-text p-[17px]")}>
+                <input
+                  aria-label="Búsqueda"
+                  type="search"
+                  enterKeyHint="search"
+                  maxLength={500}
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Escribe qué quieres comprender..."
                   className="w-full bg-transparent leading-6 outline-hidden placeholder:text-faint-foreground"
                 />
               </label>
