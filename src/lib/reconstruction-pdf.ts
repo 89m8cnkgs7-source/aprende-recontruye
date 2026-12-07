@@ -116,26 +116,28 @@ export async function buildReconstructionPdf(result: Reconstruction): Promise<Bl
 
   for (const bloque of result.bloques) {
     room(70); // keep a block's name with its first lines
-    y -= 18;
+    y -= 12;
     page.drawLine({
       start: { x: MARGIN, y },
       end: { x: PAGE_WIDTH - MARGIN, y },
       thickness: 0.6,
       color: rule,
     });
-    y -= 10;
-    write(bloque.nombre.toUpperCase().split("").join(" "), fontBold, 7.5, soft, 14);
-    y -= 4;
+    y -= 8;
+    if (bloque.nombre.trim() !== "") {
+      write(bloque.nombre.toUpperCase().split("").join(" "), fontBold, 7.5, soft, 13);
+      y -= 3;
+    }
 
     if (bloque.tipo === "diagrama") {
       const lines = clean(bloque.contenido).split("\n");
       const widest = Math.max(1, ...lines.map((line) => fontMono.widthOfTextAtSize(line, 9)));
       const size = Math.max(4.5, Math.min(9, (9 * (CONTENT_WIDTH - 12)) / widest));
-      for (const line of lines) write(line, fontMono, size, body, size * 1.5, MARGIN + 12);
+      for (const line of lines) write(line, fontMono, size, body, size * 1.35, MARGIN + 12);
     } else {
       for (const line of wrap(bloque.contenido, fontSans, 10.5, CONTENT_WIDTH)) {
-        if (line === "") y -= 7;
-        else write(line, fontSans, 10.5, body, 16);
+        if (line === "") y -= 5;
+        else write(line, fontSans, 10.5, body, 14);
       }
     }
   }

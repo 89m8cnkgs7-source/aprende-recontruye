@@ -5,7 +5,7 @@ export const MAX_SOURCE_CHARS = 60_000;
 
 export const reconstructionSchema = z.object({
   titulo: z.string(),
-  // The engine's output blocks (NÚCLEO, ELEMENTOS, ...), in order; it decides which to include.
+  // The engine's sections, in reading order; it names them itself and a name may be empty.
   bloques: z
     .array(
       z.object({

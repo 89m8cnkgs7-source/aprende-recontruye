@@ -58,7 +58,7 @@ const CHIP_IDLE =
   "border-border text-subtle-foreground/75 hover:border-ring hover:text-foreground";
 
 function toPlainText({ result }: Outcome): string {
-  return [result.titulo, ...result.bloques.map((b) => `${b.nombre}\n${b.contenido}`)].join("\n\n");
+  return [result.titulo, ...result.bloques.map((b) => `${b.nombre}\n${b.contenido}`.trim())].join("\n\n");
 }
 
 function Index() {
@@ -203,10 +203,10 @@ function Index() {
         <h1 className="text-center text-[40px] font-medium leading-none tracking-[0.3em] text-foreground">
           APRENDE
         </h1>
-        <p className="mt-9 text-center text-[17px] font-light leading-[26px] text-subtle-foreground">
+        <p className="mt-7 text-center text-[17px] font-light leading-[23px] text-subtle-foreground">
           {TAGLINE}
         </p>
-        <p className="mt-6 px-3 text-center text-sm leading-6 text-muted-foreground">
+        <p className="mt-4 px-3 text-center text-sm leading-5 text-muted-foreground">
           Pega un texto, un enlace o un PDF. APRENDE reconstruirá una representación más clara
           para facilitar su comprensión.
         </p>
@@ -214,7 +214,7 @@ function Index() {
         <form
           onSubmit={onSubmit}
           noValidate
-          className="mt-14 rounded-3xl border border-border bg-card p-[21px]"
+          className="mt-9 rounded-3xl border border-border bg-card p-[21px]"
         >
           <div role="tablist" aria-label="Tipo de contenido" className="flex flex-wrap gap-2">
             {MODES.map(({ id, label, Icon }) => (
@@ -380,7 +380,7 @@ function Index() {
             <p className="text-[11px] font-medium tracking-[0.3em] text-muted-foreground">
               RECONSTRUCCIÓN
             </p>
-            <h2 className="mt-3 text-[22px] font-medium leading-7 text-foreground">
+            <h2 className="mt-2 text-[21px] font-medium leading-[26px] text-foreground">
               {outcome.result.titulo}
             </h2>
             {outcome.truncated && (
@@ -389,26 +389,40 @@ function Index() {
               </p>
             )}
 
-            <div className="mt-7 space-y-7">
+            <div className="mt-5 space-y-4">
               {outcome.result.bloques.map((bloque, index) => (
                 <div key={`${index}-${bloque.nombre}`}>
-                  <h3 className="border-t border-border pt-5 text-[11px] font-medium tracking-[0.3em] text-muted-foreground">
-                    {bloque.nombre.toUpperCase()}
-                  </h3>
+                  {bloque.nombre.trim() === "" ? (
+                    <div className="border-t border-border" />
+                  ) : (
+                    <h3 className="border-t border-border pt-4 text-[11px] font-medium leading-4 tracking-[0.3em] text-muted-foreground">
+                      {bloque.nombre.toUpperCase()}
+                    </h3>
+                  )}
                   {bloque.tipo === "diagrama" ? (
-                    <pre className="mt-3 overflow-x-auto rounded-2xl border border-border bg-background p-4 font-mono text-xs leading-5 text-subtle-foreground">
+                    <pre className="mt-2 overflow-x-auto rounded-xl border border-border bg-background p-3 font-mono text-xs leading-[17px] text-subtle-foreground">
                       {bloque.contenido}
                     </pre>
                   ) : (
-                    <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-subtle-foreground">
-                      {bloque.contenido}
-                    </p>
+                    <div className="mt-2 space-y-2">
+                      {bloque.contenido
+                        .trim()
+                        .split(/\n\s*\n/)
+                        .map((parrafo, i) => (
+                          <p
+                            key={i}
+                            className="whitespace-pre-wrap break-words text-sm leading-5 text-subtle-foreground"
+                          >
+                            {parrafo}
+                          </p>
+                        ))}
+                    </div>
                   )}
                 </div>
               ))}
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-2">
+            <div className="mt-6 flex flex-wrap gap-2">
               <button type="button" onClick={copyResult} className={cn(CHIP, CHIP_IDLE)}>
                 {copied ? "COPIADO" : "COPIAR"}
               </button>
