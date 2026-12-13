@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Download, FileText, Link as LinkIcon, Search, Upload } from "lucide-react";
+import { Download, FileText, Link as LinkIcon, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 import { deliverFile } from "@/lib/download";
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Pega un texto, un enlace o un PDF. APRENDE reconstruirá una representación más clara para facilitar su comprensión.",
+          "APRENDE reconstruirá una representación más clara para facilitar su comprensión. Pega un texto, un enlace o un PDF.",
       },
       { property: "og:title", content: "APRENDE" },
       { property: "og:description", content: TAGLINE },
@@ -31,10 +31,9 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Mode = "texto" | "enlace" | "pdf" | "buscar";
+type Mode = "texto" | "enlace" | "pdf";
 
 const MODES = [
-  { id: "buscar", label: "BUSCAR", Icon: Search },
   { id: "enlace", label: "ENLACE", Icon: LinkIcon },
   { id: "texto", label: "TEXTO", Icon: FileText },
   { id: "pdf", label: "PDF", Icon: FileText },
@@ -62,10 +61,9 @@ function toPlainText({ result }: Outcome): string {
 }
 
 function Index() {
-  const [mode, setMode] = useState<Mode>("buscar");
+  const [mode, setMode] = useState<Mode>("enlace");
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
-  const [query, setQuery] = useState("");
   const [pdf, setPdf] = useState<PdfState>({ status: "empty" });
   const [error, setError] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -158,12 +156,6 @@ function Index() {
       return mutation.mutate({ data: { kind: "link", url: url.trim() } });
     }
 
-    if (mode === "buscar") {
-      if (query.trim() === "") return setError("Escribe primero qué quieres buscar.");
-      setOutcome(null);
-      return mutation.mutate({ data: { kind: "search", query: query.trim() } });
-    }
-
     if (mode === "pdf" && pdf.status === "reading") {
       return setError("Espera a que termine de leerse el PDF.");
     }
@@ -189,7 +181,6 @@ function Index() {
   function startOver() {
     setText("");
     setUrl("");
-    setQuery("");
     setPdf({ status: "empty" });
     setError(null);
     setOutcome(null);
@@ -207,8 +198,10 @@ function Index() {
           {TAGLINE}
         </p>
         <p className="mt-4 px-3 text-center text-sm leading-5 text-muted-foreground">
-          Pega un texto, un enlace o un PDF. APRENDE reconstruirá una representación más clara
-          para facilitar su comprensión.
+          APRENDE reconstruirá una representación más clara para facilitar su comprensión.
+        </p>
+        <p className="mt-2 px-3 text-center text-sm leading-5 text-muted-foreground">
+          Pega un texto, un enlace o un PDF.
         </p>
 
         <form
@@ -265,21 +258,6 @@ function Index() {
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   placeholder="Pega aquí el enlace..."
-                  className="w-full bg-transparent leading-6 outline-hidden placeholder:text-faint-foreground"
-                />
-              </label>
-            )}
-
-            {mode === "buscar" && (
-              <label className={cn(BOX, "block cursor-text p-[17px]")}>
-                <input
-                  aria-label="Búsqueda"
-                  type="search"
-                  enterKeyHint="search"
-                  maxLength={500}
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Escribe qué quieres comprender..."
                   className="w-full bg-transparent leading-6 outline-hidden placeholder:text-faint-foreground"
                 />
               </label>
@@ -362,7 +340,7 @@ function Index() {
               mutation.isPending && "animate-pulse",
             )}
           >
-            {mutation.isPending ? "RECONSTRUYENDO..." : "RECONSTRUIR"}
+            {mutation.isPending ? "COMPRENDIENDO..." : "COMPRENDER"}
           </button>
           {mutation.isPending && (
             <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">

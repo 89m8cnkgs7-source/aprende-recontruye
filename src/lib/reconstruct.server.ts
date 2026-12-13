@@ -138,18 +138,7 @@ const TEXT_FORMAT = {
   },
 } as const;
 
-const LEADS = {
-  // Material the visitor supplied: the engine works only from it.
-  content: "Contenido que el usuario quiere comprender:",
-  // A topic the visitor searched for: the engine works from its own knowledge.
-  topic:
-    "Consulta del usuario. No hay material adjunto: responde al tema o la pregunta siguiente a partir de tu conocimiento, y deja visible lo que sea incierto o pueda estar desactualizado.",
-} as const;
-
-export async function reconstructSource(
-  source: string,
-  kind: keyof typeof LEADS = "content",
-): Promise<ReconstructResult> {
+export async function reconstructSource(source: string): Promise<ReconstructResult> {
   const trimmed = source.trim();
   const truncated = trimmed.length > MAX_SOURCE_CHARS;
   const content = truncated ? trimmed.slice(0, MAX_SOURCE_CHARS) : trimmed;
@@ -158,7 +147,7 @@ export async function reconstructSource(
     const stream = await streamResponse({
       model: "openai/gpt-6-astra",
       instructions: INSTRUCTIONS,
-      input: [{ role: "user", content: `${LEADS[kind]}\n\n${content}` }],
+      input: [{ role: "user", content: `Contenido que el usuario quiere comprender:\n\n${content}` }],
       text: { format: TEXT_FORMAT },
     });
 

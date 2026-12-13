@@ -2,4 +2,4 @@
 
 Sin tareas abiertas.
 
-Hecho: pantalla APRENDE (TEXTO, ENLACE, PDF, RECONSTRUIR) con el motor MRR del usuario.
+Hecho: pantalla APRENDE (ENLACE, TEXTO, PDF, COMPRENDER) con el motor APRENDE ENGINE del usuario.
