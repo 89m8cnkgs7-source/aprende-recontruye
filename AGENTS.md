@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 
-- AI calls go through `@lovable.dev/ai-gateway` in `src/lib/*.server.ts`, streamed and read to the end on the server. Why: buffered calls can outlast the request timeout.
+- AI calls go straight to OpenRouter (`fetch` to its chat completions URL with `OPENROUTER_API_KEY`) in `src/lib/*.server.ts`, never through the Lovable AI Gateway; streamed and read to the end on the server. Why: the user does not want Lovable credits used, and buffered calls can outlast the request timeout.
 - PDFs are read to text in the browser (pdfjs-dist, imported inside the handler); the server only receives text. Why: keeps uploads small and pdfjs out of the server bundle.
 - Any URL fetched for a visitor must pass `checkPublicUrl` on every redirect hop. Why: the fetch endpoint is public.
 - Recoverable failures return `{ ok: false, error }` with Spanish, user-facing copy; details are logged on the server only.
