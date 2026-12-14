@@ -38,3 +38,5 @@ use the editor.
 - The result PDF is built in the browser from the data (pdf-lib + embedded DejaVu fonts) as soon as a result arrives; the button only hands over the ready blob via `deliverFile`. Why: phones drop downloads started after an await, and standard PDF fonts lack the diagrams' arrows.
 
 - Keep the user-supplied engine in `src/lib/engine-prompt.server.ts` verbatim except for explicitly approved edits; keep output adaptation separate. Why: engine updates must not change the JSON contract, PDF generation or interface.
+
+- Keep the input draft and current reconstruction in a root-scoped React provider, with reading on /resultado and input on /. Why: navigation must preserve input without storing private content on a device or server.

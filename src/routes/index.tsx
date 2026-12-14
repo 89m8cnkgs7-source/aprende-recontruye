@@ -1,14 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Download, FileText, Link as LinkIcon, Upload } from "lucide-react";
+import { FileText, Link as LinkIcon, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
-import { deliverFile } from "@/lib/download";
+import { useAprendeSession, type Mode } from "@/lib/aprende-session";
 import { MAX_PDF_BYTES, extractPdfText } from "@/lib/pdf-text";
 import { reconstruct } from "@/lib/reconstruct.functions";
-import type { Reconstruction } from "@/lib/reconstruct.shared";
-import { buildReconstructionPdf, pdfFileName } from "@/lib/reconstruction-pdf";
 import { cn } from "@/lib/utils";
 
 const TAGLINE = "Comprende cómo funciona realmente cualquier tema.";
@@ -31,62 +29,38 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Mode = "texto" | "enlace" | "pdf";
-
 const MODES = [
   { id: "enlace", label: "ENLACE", Icon: LinkIcon },
   { id: "texto", label: "TEXTO", Icon: FileText },
   { id: "pdf", label: "PDF", Icon: FileText },
 ] as const satisfies ReadonlyArray<{ id: Mode; label: string; Icon: typeof FileText }>;
 
-type PdfState =
-  | { status: "empty" }
-  | { status: "reading"; name: string }
-  | { status: "ready"; name: string; pages: number; text: string };
-
-type Outcome = { result: Reconstruction; truncated: boolean };
-
-// The result's PDF is built as soon as the result arrives, so the button only hands it over.
-type PdfFile = { status: "preparing" } | { status: "ready"; blob: Blob } | { status: "failed" };
-
 const BOX =
   "w-full rounded-2xl border border-border bg-background text-sm text-foreground transition-colors focus-within:border-ring";
 const CHIP =
   "inline-flex h-9 items-center gap-2.5 rounded-[10px] border px-[17px] text-xs font-medium tracking-[0.2em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-const CHIP_IDLE =
-  "border-border text-subtle-foreground/75 hover:border-ring hover:text-foreground";
-
-function toPlainText({ result }: Outcome): string {
-  return [result.titulo, ...result.bloques.map((b) => `${b.nombre}\n${b.contenido}`.trim())].join("\n\n");
-}
+const CHIP_IDLE = "border-border text-subtle-foreground/75 hover:border-ring hover:text-foreground";
 
 function Index() {
-  const [mode, setMode] = useState<Mode>("enlace");
-  const [text, setText] = useState("");
-  const [url, setUrl] = useState("");
-  const [pdf, setPdf] = useState<PdfState>({ status: "empty" });
+  const { mode, setMode, text, setText, url, setUrl, pdf, setPdf, setOutcome } =
+    useAprendeSession();
   const [error, setError] = useState<string | null>(null);
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [pdfFile, setPdfFile] = useState<PdfFile>({ status: "preparing" });
+  const navigate = Route.useNavigate();
 
   const fileRef = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
-  const resultRef = useRef<HTMLElement>(null);
 
   const reconstructFn = useServerFn(reconstruct);
   const mutation = useMutation({
     mutationFn: reconstructFn,
     onSuccess: (data) => {
-      if (data.ok) setOutcome({ result: data.result, truncated: data.truncated });
-      else setError(data.error);
+      if (data.ok) {
+        setOutcome({ result: data.result, truncated: data.truncated });
+        void navigate({ to: "/resultado" });
+      } else setError(data.error);
     },
     onError: () => setError("No se pudo reconstruir el contenido. Inténtalo de nuevo."),
   });
-
-  useEffect(() => {
-    if (outcome) resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [outcome]);
 
   // The text box starts small and grows with what is pasted, up to its max height.
   useEffect(() => {
@@ -95,21 +69,6 @@ function Index() {
     box.style.height = "auto";
     box.style.height = `${box.scrollHeight + 2}px`;
   }, [text, mode]);
-
-  useEffect(() => {
-    if (!outcome) return;
-    let current = true;
-    setPdfFile({ status: "preparing" });
-    buildReconstructionPdf(outcome.result)
-      .then((blob) => current && setPdfFile({ status: "ready", blob }))
-      .catch((cause: unknown) => {
-        console.error(cause);
-        if (current) setPdfFile({ status: "failed" });
-      });
-    return () => {
-      current = false;
-    };
-  }, [outcome]);
 
   function selectMode(next: Mode) {
     setMode(next);
@@ -167,27 +126,6 @@ function Index() {
     return mutation.mutate({ data: { kind: "text", text: source.slice(0, 200_000) } });
   }
 
-  async function copyResult() {
-    if (!outcome) return;
-    try {
-      await navigator.clipboard.writeText(toPlainText(outcome));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setError("No se pudo copiar. Selecciona el texto y cópialo a mano.");
-    }
-  }
-
-  function startOver() {
-    setText("");
-    setUrl("");
-    setPdf({ status: "empty" });
-    setError(null);
-    setOutcome(null);
-    setCopied(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto w-full max-w-xl px-6 pb-20 pt-9">
@@ -230,7 +168,12 @@ function Index() {
             ))}
           </div>
 
-          <div id="panel-contenido" role="tabpanel" aria-labelledby={`tab-${mode}`} className="mt-5">
+          <div
+            id="panel-contenido"
+            role="tabpanel"
+            aria-labelledby={`tab-${mode}`}
+            className="mt-5"
+          >
             {mode === "texto" && (
               <textarea
                 ref={textRef}
@@ -288,7 +231,10 @@ function Index() {
                   </button>
                 ) : (
                   <div
-                    className={cn(BOX, "flex flex-col items-center justify-center gap-4 px-6 py-6 text-center")}
+                    className={cn(
+                      BOX,
+                      "flex flex-col items-center justify-center gap-4 px-6 py-6 text-center",
+                    )}
                   >
                     <FileText className="size-5 text-subtle-foreground" aria-hidden="true" />
                     <div className="min-w-0 max-w-full">
@@ -348,88 +294,6 @@ function Index() {
             </p>
           )}
         </form>
-
-        {outcome && (
-          <section
-            ref={resultRef}
-            aria-label="Reconstrucción"
-            className="mt-8 scroll-mt-6 rounded-3xl border border-border bg-card p-[21px]"
-          >
-            <p className="text-[11px] font-medium tracking-[0.3em] text-muted-foreground">
-              RECONSTRUCCIÓN
-            </p>
-            <h2 className="mt-2 text-[21px] font-medium leading-[26px] text-foreground">
-              {outcome.result.titulo}
-            </h2>
-            {outcome.truncated && (
-              <p className="mt-3 text-xs leading-5 text-muted-foreground">
-                El contenido era muy largo: se reconstruyó solo la primera parte.
-              </p>
-            )}
-
-            <div className="mt-5 space-y-4">
-              {outcome.result.bloques.map((bloque, index) => (
-                <div key={`${index}-${bloque.nombre}`}>
-                  {bloque.nombre.trim() === "" ? (
-                    <div className="border-t border-border" />
-                  ) : (
-                    <h3 className="border-t border-border pt-4 text-[11px] font-medium leading-4 tracking-[0.3em] text-muted-foreground">
-                      {bloque.nombre.toUpperCase()}
-                    </h3>
-                  )}
-                  {bloque.tipo === "diagrama" ? (
-                    <pre className="mt-2 overflow-x-auto rounded-xl border border-border bg-background p-3 font-mono text-xs leading-[17px] text-subtle-foreground">
-                      {bloque.contenido}
-                    </pre>
-                  ) : (
-                    <div className="mt-2 space-y-2">
-                      {bloque.contenido
-                        .trim()
-                        .split(/\n\s*\n/)
-                        .map((parrafo, i) => (
-                          <p
-                            key={i}
-                            className="whitespace-pre-wrap break-words text-sm leading-5 text-subtle-foreground"
-                          >
-                            {parrafo}
-                          </p>
-                        ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-2">
-              <button type="button" onClick={copyResult} className={cn(CHIP, CHIP_IDLE)}>
-                {copied ? "COPIADO" : "COPIAR"}
-              </button>
-              {pdfFile.status !== "failed" && (
-                <button
-                  type="button"
-                  disabled={pdfFile.status !== "ready"}
-                  onClick={() => {
-                    if (pdfFile.status === "ready") {
-                      void deliverFile(pdfFile.blob, pdfFileName(outcome.result.titulo));
-                    }
-                  }}
-                  className={cn(CHIP, CHIP_IDLE, "disabled:opacity-50")}
-                >
-                  <Download className="size-3.5 shrink-0" aria-hidden="true" />
-                  {pdfFile.status === "ready" ? "DESCARGAR PDF" : "PREPARANDO PDF..."}
-                </button>
-              )}
-              <button type="button" onClick={startOver} className={cn(CHIP, CHIP_IDLE)}>
-                NUEVO
-              </button>
-            </div>
-            {pdfFile.status === "failed" && (
-              <p role="status" className="mt-4 text-xs leading-5 text-muted-foreground">
-                No se pudo preparar el PDF. Usa COPIAR para llevarte el resultado.
-              </p>
-            )}
-          </section>
-        )}
       </div>
     </main>
   );

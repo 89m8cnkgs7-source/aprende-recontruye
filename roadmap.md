@@ -1,4 +1,4 @@
 # Roadmap
 
-- [x] Integrar Motor 1.17 con los tres ajustes aprobados, sin cambiar interfaz, PDF ni OpenRouter.
-- [x] Comprobar compilación y pruebas existentes (15 pruebas aprobadas).
+- [ ] Separar entrada y lectura; conservar el contenido al volver y colocar COPIAR y PDF junto al título, sin barra.
+- [ ] Comprobar navegación, copia, descarga y disposición móvil y escritorio.
