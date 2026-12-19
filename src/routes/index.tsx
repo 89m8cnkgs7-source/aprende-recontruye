@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { AlignLeft, FileText, Link as LinkIcon, Upload } from "lucide-react";
+import { AlignLeft, FileText, Link as LinkIcon, Search, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 import { useAprendeSession, type Mode } from "@/lib/aprende-session";
@@ -30,6 +30,7 @@ export const Route = createFileRoute("/")({
 });
 
 const MODES = [
+  { id: "buscar", label: "BUSCAR", Icon: Search },
   { id: "enlace", label: "ENLACE", Icon: LinkIcon },
   { id: "texto", label: "TEXTO", Icon: AlignLeft },
   { id: "pdf", label: "PDF", Icon: FileText },
@@ -38,12 +39,12 @@ const MODES = [
 const BOX =
   "w-full rounded-2xl border border-border bg-card text-sm text-foreground transition-colors focus-within:border-ring";
 const CHIP =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full border px-4 text-xs font-semibold tracking-[0.03em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "inline-flex h-11 items-center justify-center gap-1 rounded-full border px-2 text-[10px] font-semibold tracking-[0.03em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:gap-2 sm:px-4 sm:text-xs";
 const CHIP_IDLE =
   "border-border bg-card text-subtle-foreground hover:border-ring hover:text-foreground";
 
 function Index() {
-  const { mode, setMode, text, setText, url, setUrl, pdf, setPdf, setOutcome } =
+  const { mode, setMode, query, setQuery, text, setText, url, setUrl, pdf, setPdf, setOutcome } =
     useAprendeSession();
   const [error, setError] = useState<string | null>(null);
   const navigate = Route.useNavigate();
@@ -110,6 +111,12 @@ function Index() {
     if (mutation.isPending) return;
     setError(null);
 
+    if (mode === "buscar") {
+      if (query.trim() === "") return setError("Escribe primero una pregunta o un tema.");
+      setOutcome(null);
+      return mutation.mutate({ data: { kind: "search", query: query.trim() } });
+    }
+
     if (mode === "enlace") {
       if (url.trim() === "") return setError("Pega primero un enlace.");
       setOutcome(null);
@@ -135,12 +142,16 @@ function Index() {
           {TAGLINE}
         </h1>
         <p className="mt-5 max-w-[680px] text-[15px] font-medium leading-[1.55] text-subtle-foreground sm:text-base">
-          Pega un enlace, texto o PDF. APRENDE reconstruirá el conocimiento para que lo entiendas de
-          verdad.
+          Busca un concepto, o pega un enlace, texto o PDF. APRENDE reconstruirá el conocimiento
+          para que lo entiendas de verdad.
         </p>
 
         <form onSubmit={onSubmit} noValidate className="mt-8 sm:mt-10">
-          <div role="tablist" aria-label="Tipo de contenido" className="flex flex-wrap gap-2">
+          <div
+            role="tablist"
+            aria-label="Tipo de contenido"
+            className="flex flex-wrap gap-1.5 sm:gap-2"
+          >
             {MODES.map(({ id, label, Icon }) => (
               <button
                 key={id}
@@ -157,7 +168,7 @@ function Index() {
                     : CHIP_IDLE,
                 )}
               >
-                <Icon className="size-4 shrink-0" aria-hidden="true" />
+                <Icon className="size-3.5 shrink-0 sm:size-4" aria-hidden="true" />
                 {label}
               </button>
             ))}
@@ -169,6 +180,27 @@ function Index() {
             aria-labelledby={`tab-${mode}`}
             className="mt-3"
           >
+            {mode === "buscar" && (
+              <label
+                className={cn(BOX, "flex min-h-[116px] cursor-text items-start gap-3 p-5 sm:p-6")}
+              >
+                <Search
+                  className="mt-1 size-5 shrink-0 text-subtle-foreground"
+                  aria-hidden="true"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-base font-semibold">¿Qué quieres comprender?</span>
+                  <input
+                    aria-label="Pregunta o tema"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    maxLength={500}
+                    placeholder="Escribe tu pregunta o tema de interés."
+                    className="mt-2 w-full bg-transparent text-sm leading-6 outline-hidden placeholder:text-subtle-foreground"
+                  />
+                </span>
+              </label>
+            )}
             {mode === "texto" && (
               <textarea
                 ref={textRef}

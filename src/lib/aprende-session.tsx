@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { Reconstruction } from "@/lib/reconstruct.shared";
 import { buildReconstructionPdf } from "@/lib/reconstruction-pdf";
 
-export type Mode = "texto" | "enlace" | "pdf";
+export type Mode = "buscar" | "texto" | "enlace" | "pdf";
 export type PdfState =
   | { status: "empty" }
   | { status: "reading"; name: string }
@@ -12,7 +12,8 @@ export type Outcome = { result: Reconstruction; truncated: boolean };
 type PdfFile = { status: "preparing" } | { status: "ready"; blob: Blob } | { status: "failed" };
 
 function useSessionState() {
-  const [mode, setMode] = useState<Mode>("enlace");
+  const [mode, setMode] = useState<Mode>("buscar");
+  const [query, setQuery] = useState("");
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
   const [pdf, setPdf] = useState<PdfState>({ status: "empty" });
@@ -34,7 +35,21 @@ function useSessionState() {
     };
   }, [outcome]);
 
-  return { mode, setMode, text, setText, url, setUrl, pdf, setPdf, outcome, setOutcome, pdfFile };
+  return {
+    mode,
+    setMode,
+    query,
+    setQuery,
+    text,
+    setText,
+    url,
+    setUrl,
+    pdf,
+    setPdf,
+    outcome,
+    setOutcome,
+    pdfFile,
+  };
 }
 
 const SessionContext = createContext<ReturnType<typeof useSessionState> | null>(null);

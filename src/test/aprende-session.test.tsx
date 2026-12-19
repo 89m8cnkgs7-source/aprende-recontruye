@@ -12,6 +12,11 @@ function Entrada() {
   return (
     <>
       <input
+        aria-label="Tema"
+        value={session.query}
+        onChange={(e) => session.setQuery(e.target.value)}
+      />
+      <input
         aria-label="Texto"
         value={session.text}
         onChange={(e) => session.setText(e.target.value)}
@@ -48,6 +53,15 @@ function Harness() {
 }
 
 describe("Input preserved when returning from reading", () => {
+  it("keeps the search topic", () => {
+    render(<Harness />);
+    fireEvent.change(screen.getByLabelText("Tema"), {
+      target: { value: "Cómo funciona la fotosíntesis" },
+    });
+    fireEvent.click(screen.getByText("Abrir lectura"));
+    fireEvent.click(screen.getByText("ATRÁS"));
+    expect(screen.getByLabelText("Tema")).toHaveValue("Cómo funciona la fotosíntesis");
+  });
   it("keeps pasted text", () => {
     render(<Harness />);
     fireEvent.change(screen.getByLabelText("Texto"), { target: { value: "Mi texto original" } });
