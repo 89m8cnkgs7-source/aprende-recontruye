@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { FileText, Link as LinkIcon, Upload } from "lucide-react";
+import { AlignLeft, FileText, Link as LinkIcon, Upload } from "lucide-react";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 import { useAprendeSession, type Mode } from "@/lib/aprende-session";
@@ -31,15 +31,16 @@ export const Route = createFileRoute("/")({
 
 const MODES = [
   { id: "enlace", label: "ENLACE", Icon: LinkIcon },
-  { id: "texto", label: "TEXTO", Icon: FileText },
+  { id: "texto", label: "TEXTO", Icon: AlignLeft },
   { id: "pdf", label: "PDF", Icon: FileText },
 ] as const satisfies ReadonlyArray<{ id: Mode; label: string; Icon: typeof FileText }>;
 
 const BOX =
-  "w-full rounded-2xl border border-border bg-background text-sm text-foreground transition-colors focus-within:border-ring";
+  "w-full rounded-2xl border border-border bg-card text-sm text-foreground transition-colors focus-within:border-ring";
 const CHIP =
-  "inline-flex h-9 items-center gap-2.5 rounded-[10px] border px-[17px] text-xs font-medium tracking-[0.2em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
-const CHIP_IDLE = "border-border text-subtle-foreground/75 hover:border-ring hover:text-foreground";
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full border px-4 text-xs font-semibold tracking-[0.03em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+const CHIP_IDLE =
+  "border-border bg-card text-subtle-foreground hover:border-ring hover:text-foreground";
 
 function Index() {
   const { mode, setMode, text, setText, url, setUrl, pdf, setPdf, setOutcome } =
@@ -127,26 +128,18 @@ function Index() {
   }
 
   return (
-    <main className="min-h-screen bg-background">
-      <div className="mx-auto w-full max-w-xl px-6 pb-20 pt-9">
-        <h1 className="text-center text-[40px] font-medium leading-none tracking-[0.3em] text-foreground">
-          APRENDE
-        </h1>
-        <p className="mt-7 text-center text-[17px] font-light leading-[23px] text-subtle-foreground">
+    <main className="aprende-entry min-h-screen bg-background">
+      <div className="mx-auto w-full max-w-[800px] px-5 pb-12 pt-7 sm:px-8 sm:pt-8">
+        <p className="text-sm font-bold text-foreground">Buscador APRENDE</p>
+        <h1 className="mt-16 text-[30px] font-bold leading-[1.12] tracking-[-0.035em] text-foreground sm:mt-24 sm:text-[38px]">
           {TAGLINE}
-        </p>
-        <p className="mt-4 px-3 text-center text-sm leading-5 text-muted-foreground">
-          APRENDE reconstruirá una representación más clara para facilitar su comprensión.
-        </p>
-        <p className="mt-2 px-3 text-center text-sm leading-5 text-muted-foreground">
-          Pega un texto, un enlace o un PDF.
+        </h1>
+        <p className="mt-5 max-w-[680px] text-[15px] font-medium leading-[1.55] text-subtle-foreground sm:text-base">
+          Pega un enlace, texto o PDF. APRENDE reconstruirá el conocimiento para que lo entiendas de
+          verdad.
         </p>
 
-        <form
-          onSubmit={onSubmit}
-          noValidate
-          className="mt-9 rounded-3xl border border-border bg-card p-[21px]"
-        >
+        <form onSubmit={onSubmit} noValidate className="mt-8 sm:mt-10">
           <div role="tablist" aria-label="Tipo de contenido" className="flex flex-wrap gap-2">
             {MODES.map(({ id, label, Icon }) => (
               <button
@@ -159,10 +152,12 @@ function Index() {
                 onClick={() => selectMode(id)}
                 className={cn(
                   CHIP,
-                  mode === id ? "border-primary bg-primary text-primary-foreground" : CHIP_IDLE,
+                  mode === id
+                    ? "border-primary bg-card text-foreground ring-1 ring-primary"
+                    : CHIP_IDLE,
                 )}
               >
-                <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+                <Icon className="size-4 shrink-0" aria-hidden="true" />
                 {label}
               </button>
             ))}
@@ -172,37 +167,46 @@ function Index() {
             id="panel-contenido"
             role="tabpanel"
             aria-labelledby={`tab-${mode}`}
-            className="mt-5"
+            className="mt-3"
           >
             {mode === "texto" && (
               <textarea
                 ref={textRef}
-                rows={3}
+                rows={2}
                 aria-label="Contenido"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Pega aquí tu contenido..."
                 className={cn(
                   BOX,
-                  "block max-h-80 min-h-[106px] resize-none overflow-y-auto p-[17px] leading-6 outline-hidden placeholder:text-faint-foreground focus:border-ring",
+                  "block max-h-80 min-h-[116px] resize-none overflow-y-auto p-5 leading-6 outline-hidden placeholder:text-subtle-foreground focus:border-ring sm:p-6",
                 )}
               />
             )}
 
             {mode === "enlace" && (
-              <label className={cn(BOX, "block cursor-text p-[17px]")}>
-                <input
-                  aria-label="Enlace"
-                  type="text"
-                  inputMode="url"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder="Pega aquí el enlace..."
-                  className="w-full bg-transparent leading-6 outline-hidden placeholder:text-faint-foreground"
+              <label
+                className={cn(BOX, "flex min-h-[116px] cursor-text items-start gap-3 p-5 sm:p-6")}
+              >
+                <LinkIcon
+                  className="mt-1 size-5 shrink-0 text-subtle-foreground"
+                  aria-hidden="true"
                 />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-base font-semibold">¿Qué quieres comprender?</span>
+                  <input
+                    aria-label="Enlace"
+                    type="text"
+                    inputMode="url"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    placeholder="Pega aquí el enlace..."
+                    className="mt-2 w-full bg-transparent text-sm leading-6 outline-hidden placeholder:text-subtle-foreground"
+                  />
+                </span>
               </label>
             )}
 
@@ -223,7 +227,7 @@ function Index() {
                     onClick={() => fileRef.current?.click()}
                     className={cn(
                       BOX,
-                      "flex h-[106px] flex-col items-center justify-center gap-3 px-6 text-faint-foreground hover:border-ring hover:text-subtle-foreground focus-visible:border-ring focus-visible:outline-hidden",
+                      "flex min-h-[116px] items-center justify-start gap-3 p-5 text-subtle-foreground hover:border-ring hover:text-foreground focus-visible:border-ring focus-visible:outline-hidden sm:p-6",
                     )}
                   >
                     <Upload className="size-5" aria-hidden="true" />
@@ -281,13 +285,16 @@ function Index() {
             disabled={mutation.isPending}
             aria-busy={mutation.isPending}
             className={cn(
-              "h-12 w-full rounded-2xl bg-primary text-[13px] font-semibold tracking-[0.3em] text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60",
-              error ? "mt-4" : "mt-[26px]",
+              "min-h-14 w-full rounded-2xl bg-primary px-4 text-xs font-semibold tracking-[0.16em] text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60 sm:min-h-16",
+              "mt-4",
               mutation.isPending && "animate-pulse",
             )}
           >
-            {mutation.isPending ? "COMPRENDIENDO..." : "COMPRENDER"}
+            {mutation.isPending ? "COMPRENDIENDO..." : "COMPRENDER TEMA"}
           </button>
+          <p className="mt-4 text-center text-xs font-medium leading-5 text-subtle-foreground">
+            Reconstruyendo fundamentos, relaciones y mecanismos.
+          </p>
           {mutation.isPending && (
             <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
               Construyendo la representación. Puede tardar alrededor de un minuto.
