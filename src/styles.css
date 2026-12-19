@@ -116,7 +116,7 @@
 }
 
 .aprende-entry {
-  --background: oklch(0.22 0 0);
+  --background: oklch(0.145 0 0);
   --foreground: oklch(0.96 0.012 100);
   --card: oklch(0.29 0 0);
   --primary: oklch(0.95 0.022 100);
