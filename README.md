@@ -24,3 +24,12 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## OpenRouter
+
+La generación requiere una clave de API de OpenRouter.
+
+1. Crea una clave en https://openrouter.ai/keys.
+2. Localmente, copia `.env.example` a `.env` y reemplaza `sk-or-v1-tu-clave` por tu clave.
+3. En Lovable o en el proveedor de despliegue, añade `OPENROUTER_API_KEY` como secreto.
+4. Reinicia el servidor o vuelve a desplegar después de guardar el secreto.

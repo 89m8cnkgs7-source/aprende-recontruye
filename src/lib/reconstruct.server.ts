@@ -240,6 +240,12 @@ export async function reconstructSource(source: string): Promise<ReconstructResu
   } catch (error) {
     console.error("reconstructSource failed", error);
     if (error instanceof OpenRouterError) {
+      if (error.message === "OpenRouter 401: OPENROUTER_API_KEY is not set") {
+        return {
+          ok: false,
+          error: "No hay ninguna clave de OpenRouter configurada. Añade OPENROUTER_API_KEY a los ajustes o al archivo .env.",
+        };
+      }
       if (error.status === 401 || error.status === 403) {
         return { ok: false, error: "La clave de OpenRouter no es válida. Revísala en los ajustes de la app." };
       }
