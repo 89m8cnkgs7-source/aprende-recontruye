@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { reconstructSource } from "./reconstruct.server";
+import { linkFetchUnavailable } from "./link-policy";
 import type { ReconstructResult } from "./reconstruct.shared";
 
 const inputSchema = z.discriminatedUnion("kind", [
@@ -20,10 +21,5 @@ export const reconstruct = createServerFn({ method: "POST" })
       );
     }
 
-    // Fail closed until connection-level SSRF protection is available.
-    return {
-      ok: false,
-      error:
-        "La lectura directa de enlaces está temporalmente deshabilitada por seguridad. Copia el texto de la página y utiliza la opción Texto.",
-    };
+    return linkFetchUnavailable();
   });
