@@ -7,7 +7,17 @@ export type SemanticVerdict =
   | "cumplido"
   | "incumplido"
   | "indeterminado";
+export type FactualDefect = {
+  severity: "critica" | "relevante" | "menor";
+  claim: string;
+  explanation: string;
+  correction: string;
+};
 
+export type SemanticReview = {
+  evaluaciones: SemanticJudgment[];
+  erroresFactuales: FactualDefect[];
+};
 export type SemanticJudgment = {
   requirementId: string;
   verdict: SemanticVerdict;
@@ -17,7 +27,8 @@ export type SemanticJudgment = {
 export type SemanticJudge = (
   plan: ComprehensionPlan,
   result: Reconstruction,
-) => Promise<SemanticJudgment[]>;
+) => Promise<SemanticReview>;
+``
 export function convertJudgments(
   judgments: SemanticJudgment[],
 ): SemanticAssessment[] {
@@ -35,9 +46,11 @@ export function createSemanticEvaluator(
     plan: ComprehensionPlan,
     result: Reconstruction,
   ): Promise<SemanticAssessment[]> => {
-   return convertJudgments(await judge(plan, result));
+       const review = await judge(plan, result);
+    return convertJudgments(review.evaluaciones);
   };
 }
+
 export const SEMANTIC_JUDGE_INSTRUCTIONS = `
 Evalúa la explicación de APC frente al plan de comprensión de ARC.
 

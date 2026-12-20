@@ -20,7 +20,7 @@ import { evaluateExplanation } from "./semantic-gate";
 import {
   ARC_PLAN_INSTRUCTIONS,
   SEMANTIC_JUDGE_INSTRUCTIONS,
-  type SemanticJudgment,
+  type SemanticReview,
   type SemanticJudge,
 } from "./semantic-evaluator";
 
@@ -319,7 +319,7 @@ const SEMANTIC_JUDGE_RESPONSE_FORMAT = {
     schema: {
       type: "object",
       additionalProperties: false,
-      required: ["evaluaciones"],
+      required: ["evaluaciones", "erroresFactuales"],
       properties: {
         evaluaciones: {
           type: "array",
@@ -344,6 +344,28 @@ const SEMANTIC_JUDGE_RESPONSE_FORMAT = {
               },
               evidence: { type: "string" },
               explanation: { type: "string" },
+            },
+          },
+        },
+        erroresFactuales: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: [
+              "severity",
+              "claim",
+              "explanation",
+              "correction",
+            ],
+            properties: {
+              severity: {
+                type: "string",
+                enum: ["critica", "relevante", "menor"],
+              },
+              claim: { type: "string" },
+              explanation: { type: "string" },
+              correction: { type: "string" },
             },
           },
         },
@@ -645,6 +667,14 @@ const judgeOutputSchema = z.object({
       explanation: z.string(),
     }),
   ),
+  erroresFactuales: z.array(
+    z.object({
+      severity: z.enum(["critica", "relevante", "menor"]),
+      claim: z.string(),
+      explanation: z.string(),
+      correction: z.string(),
+    }),
+  ),
 });
 
 function buildArcPlanRequest(
@@ -695,21 +725,40 @@ async function generateArcPlan(
 const semanticJudge: SemanticJudge = async (
   plan,
   result,
-): Promise<SemanticJudgment[]> => {
+): Promise<SemanticReview> => {
+  const required = plan.requisitos.filter(
+    (requirement) => requirement.obligatorio,
+  );
+
+  const expectedIds = required.map(
+    (requirement) => requirement.id,
+  );
+
+  const instructions = [
+  SEMANTIC_JUDGE_INSTRUCTIONS,
+  "Evalúa exactamente una vez cada requisito obligatorio.",
+  "Identificadores obligatorios:",
+  JSON.stringify(expectedIds),
+  "Conserva cada requirementId exactamente.",
+  "No omitas requisitos ni inventes identificadores.",
+  "Devuelve exclusivamente JSON con evaluaciones y erroresFactuales.",
+  "Cada evidence debe citar literalmente el contenido de la explicación.",
+  "Si no puedes determinar el cumplimiento, usa indeterminado.",
+  "No declares cumplido un requisito sin evidencia suficiente.",
+  "Revisa también la corrección factual de toda la explicación, incluso fuera de los requisitos ARC.",
+  "Devuelve erroresFactuales: [] solo si no detectas errores justificados.",
+].join("\n\n");
+
   const response = await completeWithOpenRouter(
     JSON.stringify({
       plan,
       explicacion: result,
     }),
     SEMANTIC_JUDGE_RESPONSE_FORMAT,
-    SEMANTIC_JUDGE_INSTRUCTIONS +
-      "\nDevuelve solo JSON con evaluaciones. Cada evidence debe ser una cita textual exacta de contenido, no metadatos.",
+    instructions,
   );
 
-  if (
-    response.refusal &&
-    !response.text.trim()
-  ) {
+  if (response.refusal && !response.text.trim()) {
     throw new Error(
       "El juez semántico rechazó la evaluación.",
     );
@@ -726,38 +775,36 @@ const semanticJudge: SemanticJudge = async (
     );
   }
 
-  const required = plan.requisitos.filter(
-    (requirement) => requirement.obligatorio,
-  );
-
-  const ids = parsed.evaluaciones.map(
+  const receivedIds = parsed.evaluaciones.map(
     (item) => item.requirementId,
   );
 
-  if (
-    new Set(ids).size !== ids.length ||
-    required.some(
-      (requirement) =>
-        !ids.includes(requirement.id),
-    ) ||
-    ids.some(
-      (id) =>
-        !plan.requisitos.some(
-          (requirement) => requirement.id === id,
-        ),
-    )
-  ) {
+  const valid =
+    receivedIds.length === expectedIds.length &&
+    new Set(receivedIds).size === receivedIds.length &&
+    expectedIds.every((id) => receivedIds.includes(id)) &&
+    receivedIds.every((id) => expectedIds.includes(id));
+
+  if (!valid) {
+    console.error("APRENDE JUDGE INCOMPLETE", {
+      expected: expectedIds,
+      received: receivedIds,
+    });
+
     throw new Error(
-      "El juez semántico no evaluó correctamente todos los requisitos.",
+      "Evaluación semántica incompleta: el juez no evaluó todos los requisitos obligatorios.",
     );
   }
 
-  return parsed.evaluaciones;
+  return {
+  evaluaciones: parsed.evaluaciones,
+  erroresFactuales: parsed.erroresFactuales,
+};
 };
 
 // Desactivado por defecto.
 // No genera llamadas adicionales sin autorización.
-const SEMANTIC_GATE_ENABLED = false;
+const SEMANTIC_GATE_ENABLED = true;
 
 export async function reconstructSource(
   source: string,
@@ -839,6 +886,10 @@ export async function reconstructSource(
             result,
             semanticJudge,
           );
+          console.log("APRENDE QUALITY GATE:", {
+  passed: semanticGate.passed,
+  defects: semanticGate.defects,
+});
 
         blocking = semanticGate.defects.filter(
           (defect) =>

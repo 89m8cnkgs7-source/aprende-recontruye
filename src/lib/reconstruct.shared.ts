@@ -49,8 +49,9 @@ export type QualityDefect = {
     | "INVALID_EMPHASIS"
     | "DUPLICATE_EMPHASIS"
     | "EMPTY_METADATA"
-    | "INVALID_PAUSE"
-    | "MISSING_TRANSITION";
+        | "INVALID_PAUSE"
+    | "MISSING_TRANSITION"
+    | "FACTUAL_ERROR";
   message: string;
 };
 
