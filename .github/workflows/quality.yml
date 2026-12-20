@@ -2,7 +2,9 @@ name: APRENDE quality checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches:
+      - main
+      - audit/ssrf-url-security
 jobs:
   verify:
     runs-on: ubuntu-latest
