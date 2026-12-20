@@ -14,28 +14,42 @@ function parseTarget(input) {
   return url;
 }
 
+function withinDeadline(operation, remaining, onTimeout = () => {}) {
+  if (remaining <= 0) return Promise.reject(new Error('Tiempo agotado'));
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      try { onTimeout(); } finally { reject(new Error('Tiempo agotado')); }
+    }, remaining);
+    Promise.resolve().then(operation).then(
+      value => { clearTimeout(timer); resolve(value); },
+      error => { clearTimeout(timer); reject(error); }
+    );
+  });
+}
+
 export async function retrievePage(input, { lookup = dnsLookup, transport = https.request } = {}) {
   let url;
   try { url = parseTarget(input); } catch { return { ok: false, error: 'URL no permitida' }; }
   const deadline = Date.now() + TIMEOUT_MS;
   for (let hop = 0; hop <= MAX_HOPS; hop++) {
-    const remaining = deadline - Date.now();
-    if (remaining <= 0) return { ok: false, error: 'Tiempo agotado' };
     let dns;
-    try { dns = await validateDnsResults(url.hostname, lookup); } catch { return { ok: false, error: 'DNS no disponible' }; }
+    try { dns = await withinDeadline(() => validateDnsResults(url.hostname, lookup), deadline - Date.now()); }
+    catch { return { ok: false, error: 'DNS no disponible o tiempo agotado' }; }
     if (!dns.ok) return { ok: false, error: 'Destino DNS no permitido' };
-    const selected = dns.addresses.find((entry) => entry.family === 4 && !isBlockedIP(entry.address));
+    const selected = dns.addresses.find(entry => entry.family === 4 && !isBlockedIP(entry.address));
     if (!selected) return { ok: false, error: 'No existe IPv4 pública autorizada' };
     let options;
-    try { options = createPinnedHttpsOptions(url.hostname, selected.address); } catch { return { ok: false, error: 'Destino no permitido' }; }
+    try { options = createPinnedHttpsOptions(url.hostname, selected.address); }
+    catch { return { ok: false, error: 'Destino no permitido' }; }
     let response;
+    let request;
     try {
-      response = await new Promise((resolve, reject) => {
-        const req = transport({ ...options, path: `${url.pathname}${url.search}`, method: 'GET', headers: { Accept: 'text/html,text/plain' }, timeout: remaining, maxHeaderSize: 16_384 }, resolve);
-        req.on('error', reject);
-        req.on('timeout', () => req.destroy(new Error('Tiempo agotado')));
-        req.end();
-      });
+      response = await withinDeadline(() => new Promise((resolve, reject) => {
+        request = transport({ ...options, path: `${url.pathname}${url.search}`, method: 'GET', headers: { Accept: 'text/html,text/plain' }, timeout: Math.max(1, deadline - Date.now()), maxHeaderSize: 16_384 }, resolve);
+        request.on('error', reject);
+        request.on('timeout', () => request.destroy(new Error('Tiempo agotado')));
+        request.end();
+      }), deadline - Date.now(), () => request?.destroy(new Error('Tiempo agotado')));
     } catch { return { ok: false, error: 'Conexión HTTPS fallida' }; }
     const status = response.statusCode ?? 0;
     if (status >= 300 && status < 400) {
@@ -43,7 +57,8 @@ export async function retrievePage(input, { lookup = dnsLookup, transport = http
       if (hop === MAX_HOPS) return { ok: false, error: 'Demasiadas redirecciones' };
       const location = response.headers.location;
       if (typeof location !== 'string') return { ok: false, error: 'Redirección inválida' };
-      try { url = parseTarget(new URL(location, url).href); } catch { return { ok: false, error: 'Redirección no permitida' }; }
+      try { url = parseTarget(new URL(location, url).href); }
+      catch { return { ok: false, error: 'Redirección no permitida' }; }
       continue;
     }
     if (status !== 200) { response.destroy(); return { ok: false, error: 'Respuesta HTTP no válida' }; }
@@ -54,14 +69,15 @@ export async function retrievePage(input, { lookup = dnsLookup, transport = http
     const chunks = [];
     let size = 0;
     try {
-      for await (const chunk of response) {
-        if (Date.now() > deadline) throw new Error('Tiempo agotado');
-        size += chunk.length;
-        if (size > MAX_BYTES) throw new Error('Página demasiado grande');
-        chunks.push(chunk);
-      }
+      return await withinDeadline(async () => {
+        for await (const chunk of response) {
+          size += chunk.length;
+          if (size > MAX_BYTES) throw new Error('Página demasiado grande');
+          chunks.push(chunk);
+        }
+        return { ok: true, text: Buffer.concat(chunks).toString('utf8') };
+      }, deadline - Date.now(), () => response.destroy(new Error('Tiempo agotado')));
     } catch { response.destroy(); return { ok: false, error: 'Lectura interrumpida o demasiado grande' }; }
-    return { ok: true, text: Buffer.concat(chunks).toString('utf8') };
   }
   return { ok: false, error: 'Demasiadas redirecciones' };
 }
