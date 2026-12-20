@@ -14,7 +14,7 @@ test('TLS handshake failure must reject the retrieval', async () => {
     req.destroy = () => {};
     return req;
   };
-  const result = await retrievePage('https://<scrubbed-url-domain>', { lookup: publicLookup, transport });
+  const result = await retrievePage('https://example.com', { lookup: publicLookup, transport });
   assert.equal(result.ok, false);
   assert.equal(calls, 1);
 });
@@ -36,7 +36,7 @@ test('DNS rebinding to a private address before a redirect cannot open a second 
     req.destroy = () => {};
     return req;
   };
-  const result = await retrievePage('https://<scrubbed-url-domain>', { lookup, transport });
+  const result = await retrievePage('https://example.com', { lookup, transport });
   assert.equal(result.ok, false);
   assert.equal(connections, 1);
 });
