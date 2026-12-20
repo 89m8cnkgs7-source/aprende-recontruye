@@ -1,4 +1,8 @@
-import type { ComprehensionPlan, SemanticAssessment, Reconstruction } from "./reconstruct.shared";
+import type {
+  ComprehensionPlan,
+  SemanticAssessment,
+  Reconstruction,
+} from "./reconstruct.shared";
 
 export type SemanticVerdict = "cumplido" | "incumplido" | "indeterminado";
 export type FactualDefect = {
@@ -17,10 +21,15 @@ export type SemanticReview = {
   evaluaciones: SemanticJudgment[];
   erroresFactuales: FactualDefect[];
 };
-export type SemanticJudge = (plan: ComprehensionPlan, result: Reconstruction) => Promise<SemanticReview>;
+export type SemanticJudge = (
+  plan: ComprehensionPlan,
+  result: Reconstruction,
+) => Promise<SemanticReview>;
 
-/** Compatibility projection. Use the full SemanticReview for Quality Gate decisions. */
-export function convertJudgments(judgments: SemanticJudgment[]): SemanticAssessment[] {
+/** Compatibility projection. Use the full review for Quality Gate decisions. */
+export function convertJudgments(
+  judgments: SemanticJudgment[],
+): SemanticAssessment[] {
   return judgments.map((item) => ({
     requirementId: item.requirementId,
     fulfilled: item.verdict === "cumplido",
@@ -29,7 +38,7 @@ export function convertJudgments(judgments: SemanticJudgment[]): SemanticAssessm
   }));
 }
 
-/** Preserve the three-state verdict and factual findings for downstream evaluation. */
+/** Preserve verdicts and factual findings for downstream evaluation. */
 export function createSemanticEvaluator(judge: SemanticJudge): SemanticJudge {
   return async (plan, result) => judge(plan, result);
 }
