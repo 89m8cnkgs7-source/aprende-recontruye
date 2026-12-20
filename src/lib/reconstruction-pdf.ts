@@ -110,8 +110,8 @@ export async function buildReconstructionPdf(result: Reconstruction): Promise<Bl
 
   write("A P R E N D E", fontBold, 8.5, soft, 14);
   y -= 10;
-  for (const line of wrap(result.titulo, fontBold, 20, CONTENT_WIDTH)) {
-    write(line, fontBold, 20, ink, 27);
+  for (const line of wrap(result.titulo, fontBold, 22, CONTENT_WIDTH)) {
+    write(line, fontBold, 22, ink, 29);
   }
 
   for (const bloque of result.bloques) {
@@ -125,8 +125,8 @@ export async function buildReconstructionPdf(result: Reconstruction): Promise<Bl
     });
     y -= 8;
     if (bloque.nombre.trim() !== "") {
-      write(bloque.nombre.toUpperCase().split("").join(" "), fontBold, 7.5, soft, 13);
-      y -= 3;
+      write(bloque.nombre, fontBold, 11.5, ink, 16);
+      y -= 4;
     }
 
     if (bloque.tipo === "diagrama") {
@@ -135,9 +135,9 @@ export async function buildReconstructionPdf(result: Reconstruction): Promise<Bl
       const size = Math.max(4.5, Math.min(9, (9 * (CONTENT_WIDTH - 12)) / widest));
       for (const line of lines) write(line, fontMono, size, body, size * 1.35, MARGIN + 12);
     } else {
-      for (const line of wrap(bloque.contenido, fontSans, 10.5, CONTENT_WIDTH)) {
-        if (line === "") y -= 5;
-        else write(line, fontSans, 10.5, body, 14);
+      for (const line of wrap(bloque.contenido, fontSans, 11.5, CONTENT_WIDTH)) {
+        if (line === "") y -= 10;
+        else write(line, fontSans, 11.5, body, 17);
       }
     }
   }

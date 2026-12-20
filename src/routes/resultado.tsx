@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { useAprendeSession } from "@/lib/aprende-session";
 import { deliverFile } from "@/lib/download";
@@ -26,6 +26,46 @@ export const Route = createFileRoute("/resultado")({
 
 const ACTION =
   "inline-flex h-9 items-center justify-center rounded-[10px] border border-border px-2.5 text-[10px] font-medium tracking-[0.12em] text-subtle-foreground transition-colors hover:border-ring hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50";
+
+type Emphasis = { texto: string; peso: "medium" | "semibold" | "bold" };
+
+function renderEmphasis(text: string, emphasis: Emphasis[] | undefined) {
+  if (!emphasis || emphasis.length === 0) return text;
+
+  const matches = emphasis
+    .flatMap((item) => {
+      const positions: Array<{ start: number; end: number; item: Emphasis }> = [];
+      let start = text.indexOf(item.texto);
+      while (start >= 0) {
+        positions.push({ start, end: start + item.texto.length, item });
+        start = text.indexOf(item.texto, start + item.texto.length);
+      }
+      return positions;
+    })
+    .sort((a, b) => a.start - b.start || b.end - a.end);
+
+  if (matches.length === 0) return text;
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+  for (const match of matches) {
+    if (match.start < cursor) continue;
+    if (match.start > cursor) parts.push(text.slice(cursor, match.start));
+    const weight =
+      match.item.peso === "bold"
+        ? "font-bold"
+        : match.item.peso === "semibold"
+          ? "font-semibold"
+          : "font-medium";
+    parts.push(
+      <strong key={`${match.start}-${match.end}`} className={weight}>
+        {text.slice(match.start, match.end)}
+      </strong>,
+    );
+    cursor = match.end;
+  }
+  if (cursor < text.length) parts.push(text.slice(cursor));
+  return <>{parts}</>;
+}
 
 function Resultado() {
   const { outcome, pdfFile } = useAprendeSession();
@@ -72,7 +112,7 @@ function Resultado() {
         </Link>
         <article aria-label="Reconstrucción" className="mt-5">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-            <h1 className="min-w-0 break-words text-[21px] font-medium leading-[26px] text-foreground">
+            <h1 className="min-w-0 break-words text-[28px] font-semibold leading-[34px] text-foreground sm:text-[32px] sm:leading-[38px]">
               {outcome.result.titulo}
             </h1>
             <div className="flex shrink-0 gap-1.5">
@@ -111,14 +151,27 @@ function Resultado() {
               El contenido era muy largo: se reconstruyó solo la primera parte.
             </p>
           )}
-          <div className="mt-5 space-y-4">
+          <div className="mt-5">
             {outcome.result.bloques.map((bloque, index) => (
-              <div key={`${index}-${bloque.nombre}`}>
+              <div
+                key={`${index}-${bloque.nombre}`}
+                className={
+                  bloque.pausa === "seccion"
+                    ? "mt-8"
+                    : bloque.pausa === "unidad"
+                      ? "mt-7"
+                      : bloque.pausa === "parrafo"
+                        ? "mt-4"
+                        : index === 0
+                          ? ""
+                          : "mt-7"
+                }
+              >
                 {bloque.nombre.trim() === "" ? (
                   <div className="border-t border-border" />
                 ) : (
-                  <h2 className="border-t border-border pt-4 text-[11px] font-medium leading-4 tracking-[0.3em] text-muted-foreground">
-                    {bloque.nombre.toUpperCase()}
+                  <h2 className="border-t border-border pt-3 text-[18px] font-semibold leading-[24px] text-foreground sm:text-[21px] sm:leading-[27px]">
+                    {bloque.nombre}
                   </h2>
                 )}
                 {bloque.tipo === "diagrama" ? (
@@ -126,16 +179,16 @@ function Resultado() {
                     {bloque.contenido}
                   </pre>
                 ) : (
-                  <div className="mt-2 space-y-2">
+                  <div className="mt-3 space-y-[16px]">
                     {bloque.contenido
                       .trim()
                       .split(/\n\s*\n/)
                       .map((parrafo, i) => (
                         <p
                           key={i}
-                          className="whitespace-pre-wrap break-words text-sm leading-5 text-subtle-foreground"
+                          className="whitespace-pre-wrap break-words text-[16px] leading-[1.65] text-subtle-foreground sm:text-[18px]"
                         >
-                          {parrafo}
+                          {renderEmphasis(parrafo, bloque.enfasis)}
                         </p>
                       ))}
                   </div>
