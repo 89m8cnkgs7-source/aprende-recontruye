@@ -20,14 +20,14 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --frozen-lockfile
-      - name: Format files flagged by ESLint
-        run: bunx prettier --write src/lib/reconstruct.server.ts src/lib/reconstruct.shared.ts src/lib/semantic-evaluator.ts src/lib/semantic-gate.ts src/test/output-quality.test.ts
+      - name: Format new regression tests
+        run: bunx prettier --write src/test/page-fetch-security.test.ts
       - name: Commit formatting to audit branch
         run: |
           if ! git diff --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add src/lib/reconstruct.server.ts src/lib/reconstruct.shared.ts src/lib/semantic-evaluator.ts src/lib/semantic-gate.ts src/test/output-quality.test.ts
-            git commit -m 'style: apply Prettier to files failing lint'
+            git add src/test/page-fetch-security.test.ts
+            git commit -m 'style: format redirect security tests'
             git push origin HEAD:audit/ssrf-url-security
           fi
