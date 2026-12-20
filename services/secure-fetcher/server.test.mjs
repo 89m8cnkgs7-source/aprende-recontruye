@@ -61,3 +61,15 @@ test("Acepta DNS con direcciones públicas", async () => {
 
   assert.equal(result.ok, true);
 });
+test("Bloquea direcciones IPv4 especiales", () => {
+  for (const ip of [
+    "192.0.2.1",
+    "198.51.100.1",
+    "203.0.113.1",
+    "192.88.99.1",
+    "198.19.0.1",
+    "255.255.255.255",
+  ]) {
+    assert.equal(isBlockedIP(ip), true, ip);
+  }
+});
