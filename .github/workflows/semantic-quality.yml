@@ -5,21 +5,24 @@ on:
       - feature/secure-local-fetcher
   pull_request:
 jobs:
-  verify-semantic:
+  typecheck:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
       - run: bun install --frozen-lockfile
-      - name: TypeScript typecheck
-        run: bunx tsc --noEmit
-      - name: Semantic gate regression tests
-        run: bunx vitest run src/test/semantic-gate-adversarial.test.ts src/test/semantic-evaluator-preservation.test.ts src/test/output-quality.test.ts
-      - name: Full unit suite
-        run: bun run test
-      - name: Build
-        run: bun run build
+      - run: bunx tsc --noEmit
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run build
