@@ -20,10 +20,10 @@ export const reconstruct = createServerFn({ method: "POST" })
       );
     }
 
-    // Fail closed: URL string checks alone cannot prevent DNS rebinding/SSRF.
-    // Re-enable only after connection-level egress filtering is implemented and tested.
+    // Fail closed until connection-level SSRF protection is available.
     return {
       ok: false,
-      error: "La lectura directa de enlaces está temporalmente deshabilitada por seguridad. Copia el texto de la página y utiliza la opción Texto.",
+      error:
+        "La lectura directa de enlaces está temporalmente deshabilitada por seguridad. Copia el texto de la página y utiliza la opción Texto.",
     };
   });
