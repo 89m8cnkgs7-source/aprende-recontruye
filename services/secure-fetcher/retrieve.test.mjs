@@ -22,7 +22,7 @@ function fakeTransport({ status = 200, headers = { 'content-type': 'text/plain' 
 
 test('rejects private literal before transport', async () => {
   const calls = [];
-  const result = await retrievePage('https://<scrubbed-url-domain>', { lookup: publicLookup, transport: fakeTransport({}, calls) });
+  const result = await retrievePage('https://127.0.0.1/', { lookup: publicLookup, transport: fakeTransport({}, calls) });
   assert.equal(result.ok, false);
   assert.equal(calls.length, 0);
 });
@@ -30,14 +30,14 @@ test('rejects private literal before transport', async () => {
 test('rejects mixed DNS without connecting', async () => {
   const calls = [];
   const lookup = async () => [{ address: '8.8.8.8', family: 4 }, { address: '10.0.0.1', family: 4 }];
-  const result = await retrievePage('https://<scrubbed-url-domain>', { lookup, transport: fakeTransport({}, calls) });
+  const result = await retrievePage('https://example.com', { lookup, transport: fakeTransport({}, calls) });
   assert.equal(result.ok, false);
   assert.equal(calls.length, 0);
 });
 
 test('pins the public IP and returns bounded text', async () => {
   const calls = [];
-  const result = await retrievePage('https://<scrubbed-url-domain>/article?q=1', { lookup: publicLookup, transport: fakeTransport({}, calls) });
+  const result = await retrievePage('https://example.com/article?q=1', { lookup: publicLookup, transport: fakeTransport({}, calls) });
   assert.deepEqual(result, { ok: true, text: 'hello' });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].servername, 'example.com');
@@ -48,18 +48,18 @@ test('pins the public IP and returns bounded text', async () => {
 
 test('rejects redirect to private IP before second transport call', async () => {
   const calls = [];
-  const transport = fakeTransport({ status: 302, headers: { location: 'https://<scrubbed-url-domain>' }, body: '' }, calls);
-  const result = await retrievePage('https://<scrubbed-url-domain>', { lookup: publicLookup, transport });
+  const transport = fakeTransport({ status: 302, headers: { location: 'https://127.0.0.1/' }, body: '' }, calls);
+  const result = await retrievePage('https://example.com', { lookup: publicLookup, transport });
   assert.equal(result.ok, false);
   assert.equal(calls.length, 1);
 });
 
 test('rejects excessive body', async () => {
-  const result = await retrievePage('https://<scrubbed-url-domain>', { lookup: publicLookup, transport: fakeTransport({ body: 'x'.repeat(2_000_001) }) });
+  const result = await retrievePage('https://example.com', { lookup: publicLookup, transport: fakeTransport({ body: 'x'.repeat(2_000_001) }) });
   assert.equal(result.ok, false);
 });
 
 test('rejects unsupported content type', async () => {
-  const result = await retrievePage('https://<scrubbed-url-domain>', { lookup: publicLookup, transport: fakeTransport({ headers: { 'content-type': 'application/octet-stream' } }) });
+  const result = await retrievePage('https://example.com', { lookup: publicLookup, transport: fakeTransport({ headers: { 'content-type': 'application/octet-stream' } }) });
   assert.equal(result.ok, false);
 });
