@@ -12,7 +12,7 @@ const inputSchema = z.discriminatedUnion("kind", [
 ]);
 
 export const reconstruct = createServerFn({ method: "POST" })
-  .inputValidator((data) => inputSchema.parse(data))
+  .validator((data) => inputSchema.parse(data))
   .handler(async ({ data }): Promise<ReconstructResult> => {
     if (data.kind === "text") return reconstructSource(data.text);
     if (data.kind === "search") {
