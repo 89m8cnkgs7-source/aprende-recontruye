@@ -1,0 +1,33 @@
+name: Format audit branch
+on:
+  push:
+    branches:
+      - audit/ssrf-url-security
+    paths:
+      - .github/workflows/format-audit-branch.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  format:
+    if: github.ref == 'refs/heads/audit/ssrf-url-security'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Format files flagged by ESLint
+        run: bunx prettier --write src/lib/reconstruct.server.ts src/lib/reconstruct.shared.ts src/lib/semantic-evaluator.ts src/lib/semantic-gate.ts src/test/output-quality.test.ts
+      - name: Commit formatting to audit branch
+        run: |
+          if ! git diff --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add src/lib/reconstruct.server.ts src/lib/reconstruct.shared.ts src/lib/semantic-evaluator.ts src/lib/semantic-gate.ts src/test/output-quality.test.ts
+            git commit -m 'style: apply Prettier to files failing lint'
+            git push origin HEAD:audit/ssrf-url-security
+          fi
