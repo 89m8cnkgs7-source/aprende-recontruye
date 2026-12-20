@@ -6,7 +6,8 @@ describe("URL fetch release policy", () => {
     expect(LINK_FETCH_ENABLED).toBe(false);
     expect(linkFetchUnavailable()).toEqual({
       ok: false,
-      error: "La lectura directa de enlaces está temporalmente deshabilitada por seguridad. Copia el texto de la página y utiliza la opción Texto.",
+      error:
+        "La lectura directa de enlaces está temporalmente deshabilitada por seguridad. Copia el texto de la página y utiliza la opción Texto.",
     });
   });
 });
