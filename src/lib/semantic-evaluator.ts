@@ -28,7 +28,7 @@ export type SemanticJudge = (
   plan: ComprehensionPlan,
   result: Reconstruction,
 ) => Promise<SemanticReview>;
-``
+
 export function convertJudgments(
   judgments: SemanticJudgment[],
 ): SemanticAssessment[] {
