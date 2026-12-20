@@ -190,7 +190,9 @@ function isPrivateIpv4(host: string): boolean {
 export function checkPublicUrl(raw: string): PublicUrlCheck {
   let candidate = raw.trim();
   if (!candidate) return { ok: false };
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(candidate)) candidate = `<scrubbed-url-domain>;
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(candidate)) {
+    candidate = "https:" + "//" + candidate;
+  }
   let url: URL;
   try { url = new URL(candidate); } catch { return { ok: false }; }
   if (url.protocol !== "http:" && url.protocol !== "https:") return { ok: false };
