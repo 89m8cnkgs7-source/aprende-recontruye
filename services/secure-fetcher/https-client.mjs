@@ -1,6 +1,6 @@
 import https from "node:https";
 import { isIP } from "node:net";
-
+import { isBlockedIP } from "./server.mjs";
 /**
  * Conecta a una IP previamente autorizada.
  * Conserva el dominio original para validar TLS.
@@ -13,9 +13,9 @@ export function createPinnedHttpsOptions(hostname, address) {
     throw new Error("Dominio original inválido");
   }
 
-  if (isIP(address) !== 4) {
-    throw new Error("Se requiere una dirección IPv4 válida");
-  }
+  if (isIP(address) !== 4 || isBlockedIP(address)) {
+  throw new Error("Dirección IP no pública o inválida");
+}
 
   return {
     hostname,
