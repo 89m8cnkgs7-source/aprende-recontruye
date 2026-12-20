@@ -6,9 +6,18 @@ import { linkFetchUnavailable } from "./link-policy";
 import type { ReconstructResult } from "./reconstruct.shared";
 
 const inputSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("text"), text: z.string().trim().min(1).max(400_000) }),
-  z.object({ kind: z.literal("link"), url: z.string().trim().min(1).max(2_000) }),
-  z.object({ kind: z.literal("search"), query: z.string().trim().min(1).max(500) }),
+  z.object({
+    kind: z.literal("text"),
+    text: z.string().trim().min(1).max(400_000),
+  }),
+  z.object({
+    kind: z.literal("link"),
+    url: z.string().trim().min(1).max(2_000),
+  }),
+  z.object({
+    kind: z.literal("search"),
+    query: z.string().trim().min(1).max(500),
+  }),
 ]);
 
 export const reconstruct = createServerFn({ method: "POST" })
