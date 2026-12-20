@@ -1,4 +1,3 @@
-
 import { z } from "zod";
 
 import { ENGINE_PROMPT } from "./engine-prompt.server";
@@ -43,12 +42,8 @@ function htmlToText(html: string): string {
     .replace(/<\/(p|div|section|article|li|h[1-6]|tr|br)>/gi, "\n")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&#(\d+);/g, (_, code: string) =>
-      String.fromCodePoint(Number(code)),
-    )
-    .replace(/&([a-z]+);/gi, (match, name: string) =>
-      ENTITIES[name.toLowerCase()] ?? match,
-    )
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&([a-z]+);/gi, (match, name: string) => ENTITIES[name.toLowerCase()] ?? match)
     .replace(/[ \t\f\v]+/g, " ")
     .replace(/\s*\n\s*/g, "\n")
     .trim();
@@ -77,13 +72,9 @@ async function readCapped(response: Response): Promise<string> {
   return text + decoder.decode();
 }
 
-export type PageFetch =
-  | { ok: true; text: string }
-  | { ok: false; error: string };
+export type PageFetch = { ok: true; text: string } | { ok: false; error: string };
 
-export async function fetchPageText(
-  rawUrl: string,
-): Promise<PageFetch> {
+export async function fetchPageText(rawUrl: string): Promise<PageFetch> {
   const invalid = {
     ok: false as const,
     error: "Ese enlace no es válido. Usa una página web pública.",
@@ -117,9 +108,7 @@ export async function fetchPageText(
         };
       }
 
-      check = checkPublicUrl(
-        new URL(location, check.url).toString(),
-      );
+      check = checkPublicUrl(new URL(location, check.url).toString());
 
       if (!check.ok) return invalid;
       response = undefined;
@@ -151,9 +140,7 @@ export async function fetchPageText(
     const body = await readCapped(response);
 
     const text =
-      type.includes("html") || /<html|<body/i.test(body)
-        ? htmlToText(body)
-        : body.trim();
+      type.includes("html") || /<html|<body/i.test(body) ? htmlToText(body) : body.trim();
 
     if (text.length < 80) {
       return {
@@ -261,13 +248,9 @@ La mente debe concentrarse en comprender, no en reparar la explicación.`;
 
 const INSTRUCTIONS = `${ENGINE_PROMPT}\n\n${OUTPUT_ADAPTER}`;
 
-const OPENROUTER_URL =
-  "https://openrouter.ai/api/v1/chat/completions";
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
-const MODELS = [
-  "meta/muse-ember-1.1:free",
-  "nvidia/nemotron-3.5-super-vl:free",
-];
+const MODELS = ["meta/muse-ember-1.1:free", "nvidia/nemotron-3.5-super-vl:free"];
 
 const ARC_PLAN_RESPONSE_FORMAT = {
   type: "json_schema",
@@ -285,22 +268,13 @@ const ARC_PLAN_RESPONSE_FORMAT = {
           items: {
             type: "object",
             additionalProperties: false,
-            required: [
-              "id",
-              "descripcion",
-              "tipo",
-              "obligatorio",
-            ],
+            required: ["id", "descripcion", "tipo", "obligatorio"],
             properties: {
               id: { type: "string" },
               descripcion: { type: "string" },
               tipo: {
                 type: "string",
-                enum: [
-                  "fundamento",
-                  "relacion",
-                  "mecanismo",
-                ],
+                enum: ["fundamento", "relacion", "mecanismo"],
               },
               obligatorio: { type: "boolean" },
             },
@@ -326,21 +300,12 @@ const SEMANTIC_JUDGE_RESPONSE_FORMAT = {
           items: {
             type: "object",
             additionalProperties: false,
-            required: [
-              "requirementId",
-              "verdict",
-              "evidence",
-              "explanation",
-            ],
+            required: ["requirementId", "verdict", "evidence", "explanation"],
             properties: {
               requirementId: { type: "string" },
               verdict: {
                 type: "string",
-                enum: [
-                  "cumplido",
-                  "incumplido",
-                  "indeterminado",
-                ],
+                enum: ["cumplido", "incumplido", "indeterminado"],
               },
               evidence: { type: "string" },
               explanation: { type: "string" },
@@ -352,12 +317,7 @@ const SEMANTIC_JUDGE_RESPONSE_FORMAT = {
           items: {
             type: "object",
             additionalProperties: false,
-            required: [
-              "severity",
-              "claim",
-              "explanation",
-              "correction",
-            ],
+            required: ["severity", "claim", "explanation", "correction"],
             properties: {
               severity: {
                 type: "string",
@@ -428,12 +388,7 @@ const RESPONSE_FORMAT = {
               },
               pausa: {
                 type: "string",
-                enum: [
-                  "ninguna",
-                  "parrafo",
-                  "unidad",
-                  "seccion",
-                ],
+                enum: ["ninguna", "parrafo", "unidad", "seccion"],
               },
               enfasis: {
                 type: "array",
@@ -445,11 +400,7 @@ const RESPONSE_FORMAT = {
                     texto: { type: "string" },
                     peso: {
                       type: "string",
-                      enum: [
-                        "medium",
-                        "semibold",
-                        "bold",
-                      ],
+                      enum: ["medium", "semibold", "bold"],
                     },
                   },
                 },
@@ -463,9 +414,7 @@ const RESPONSE_FORMAT = {
 } as const;
 
 type ResponseFormat =
-  | typeof RESPONSE_FORMAT
-  | typeof ARC_PLAN_RESPONSE_FORMAT
-  | typeof SEMANTIC_JUDGE_RESPONSE_FORMAT;
+  typeof RESPONSE_FORMAT | typeof ARC_PLAN_RESPONSE_FORMAT | typeof SEMANTIC_JUDGE_RESPONSE_FORMAT;
 
 class OpenRouterError extends Error {
   constructor(
@@ -477,22 +426,25 @@ class OpenRouterError extends Error {
 }
 
 const chunkSchema = z.object({
-  error: z.object({
-    code: z.union([
-      z.number(),
-      z.string(),
-    ]).optional(),
-    message: z.string().optional(),
-  }).optional(),
+  error: z
+    .object({
+      code: z.union([z.number(), z.string()]).optional(),
+      message: z.string().optional(),
+    })
+    .optional(),
 
-  choices: z.array(
-    z.object({
-      delta: z.object({
-        content: z.string().nullish(),
-        refusal: z.string().nullish(),
-      }).optional(),
-    }),
-  ).optional(),
+  choices: z
+    .array(
+      z.object({
+        delta: z
+          .object({
+            content: z.string().nullish(),
+            refusal: z.string().nullish(),
+          })
+          .optional(),
+      }),
+    )
+    .optional(),
 });
 
 async function completeWithOpenRouter(
@@ -503,18 +455,12 @@ async function completeWithOpenRouter(
   const apiKey = process.env["OPENROUTER_API_KEY"];
 
   if (!apiKey) {
-    throw new OpenRouterError(
-      401,
-      "OPENROUTER_API_KEY is not set",
-    );
+    throw new OpenRouterError(401, "OPENROUTER_API_KEY is not set");
   }
 
   const controller = new AbortController();
 
-  const timeout = setTimeout(
-    () => controller.abort(),
-    QUALITY_LIMITS.openRouterTimeoutMs,
-  );
+  const timeout = setTimeout(() => controller.abort(), QUALITY_LIMITS.openRouterTimeoutMs);
 
   try {
     const response = await fetch(OPENROUTER_URL, {
@@ -534,8 +480,7 @@ async function completeWithOpenRouter(
           },
           {
             role: "user",
-            content:
-              `Contenido que el usuario quiere comprender:\n\n${content}`,
+            content: `Contenido que el usuario quiere comprender:\n\n${content}`,
           },
         ],
         response_format: responseFormat,
@@ -545,9 +490,7 @@ async function completeWithOpenRouter(
     if (!response.ok || !response.body) {
       throw new OpenRouterError(
         response.status,
-        (
-          await response.text().catch(() => "")
-        ).slice(0, 500),
+        (await response.text().catch(() => "")).slice(0, 500),
       );
     }
 
@@ -610,9 +553,7 @@ async function completeWithOpenRouter(
         }
       }
 
-      readLine(
-        (buffer + decoder.decode()).trim(),
-      );
+      readLine((buffer + decoder.decode()).trim());
     } finally {
       await reader.cancel().catch(() => undefined);
     }
@@ -620,10 +561,7 @@ async function completeWithOpenRouter(
     return { text, refusal };
   } catch (error) {
     if (controller.signal.aborted) {
-      throw new OpenRouterError(
-        504,
-        "OpenRouter request timed out",
-      );
+      throw new OpenRouterError(504, "OpenRouter request timed out");
     }
 
     throw error;
@@ -632,19 +570,14 @@ async function completeWithOpenRouter(
   }
 }
 
-function parseJson<T>(
-  text: string,
-  schema: z.ZodType<T>,
-): T | null {
+function parseJson<T>(text: string, schema: z.ZodType<T>): T | null {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
 
   if (start < 0 || end < start) return null;
 
   try {
-    const value: unknown = JSON.parse(
-      text.slice(start, end + 1),
-    );
+    const value: unknown = JSON.parse(text.slice(start, end + 1));
 
     const parsed = schema.safeParse(value);
 
@@ -658,11 +591,7 @@ const judgeOutputSchema = z.object({
   evaluaciones: z.array(
     z.object({
       requirementId: z.string(),
-      verdict: z.enum([
-        "cumplido",
-        "incumplido",
-        "indeterminado",
-      ]),
+      verdict: z.enum(["cumplido", "incumplido", "indeterminado"]),
       evidence: z.string(),
       explanation: z.string(),
     }),
@@ -677,9 +606,7 @@ const judgeOutputSchema = z.object({
   ),
 });
 
-function buildArcPlanRequest(
-  content: string,
-): string {
+function buildArcPlanRequest(content: string): string {
   return [
     ARC_PLAN_INSTRUCTIONS,
     "Contenido que debe reconstruirse:",
@@ -688,66 +615,47 @@ function buildArcPlanRequest(
   ].join("\n\n");
 }
 
-async function generateArcPlan(
-  content: string,
-): Promise<ComprehensionPlan | null> {
+async function generateArcPlan(content: string): Promise<ComprehensionPlan | null> {
   const response = await completeWithOpenRouter(
     buildArcPlanRequest(content),
     ARC_PLAN_RESPONSE_FORMAT,
     ARC_PLAN_INSTRUCTIONS,
   );
 
-  if (
-    response.refusal &&
-    !response.text.trim()
-  ) {
+  if (response.refusal && !response.text.trim()) {
     return null;
   }
 
-  const plan = parseJson(
-    response.text,
-    comprehensionPlanSchema,
-  );
+  const plan = parseJson(response.text, comprehensionPlanSchema);
 
   if (!plan || !plan.requisitos.length) {
     return null;
   }
 
-  const ids = plan.requisitos.map(
-    (requirement) => requirement.id,
-  );
+  const ids = plan.requisitos.map((requirement) => requirement.id);
 
-  return new Set(ids).size === ids.length
-    ? plan
-    : null;
+  return new Set(ids).size === ids.length ? plan : null;
 }
 
-const semanticJudge: SemanticJudge = async (
-  plan,
-  result,
-): Promise<SemanticReview> => {
-  const required = plan.requisitos.filter(
-    (requirement) => requirement.obligatorio,
-  );
+const semanticJudge: SemanticJudge = async (plan, result): Promise<SemanticReview> => {
+  const required = plan.requisitos.filter((requirement) => requirement.obligatorio);
 
-  const expectedIds = required.map(
-    (requirement) => requirement.id,
-  );
+  const expectedIds = required.map((requirement) => requirement.id);
 
   const instructions = [
-  SEMANTIC_JUDGE_INSTRUCTIONS,
-  "Evalúa exactamente una vez cada requisito obligatorio.",
-  "Identificadores obligatorios:",
-  JSON.stringify(expectedIds),
-  "Conserva cada requirementId exactamente.",
-  "No omitas requisitos ni inventes identificadores.",
-  "Devuelve exclusivamente JSON con evaluaciones y erroresFactuales.",
-  "Cada evidence debe citar literalmente el contenido de la explicación.",
-  "Si no puedes determinar el cumplimiento, usa indeterminado.",
-  "No declares cumplido un requisito sin evidencia suficiente.",
-  "Revisa también la corrección factual de toda la explicación, incluso fuera de los requisitos ARC.",
-  "Devuelve erroresFactuales: [] solo si no detectas errores justificados.",
-].join("\n\n");
+    SEMANTIC_JUDGE_INSTRUCTIONS,
+    "Evalúa exactamente una vez cada requisito obligatorio.",
+    "Identificadores obligatorios:",
+    JSON.stringify(expectedIds),
+    "Conserva cada requirementId exactamente.",
+    "No omitas requisitos ni inventes identificadores.",
+    "Devuelve exclusivamente JSON con evaluaciones y erroresFactuales.",
+    "Cada evidence debe citar literalmente el contenido de la explicación.",
+    "Si no puedes determinar el cumplimiento, usa indeterminado.",
+    "No declares cumplido un requisito sin evidencia suficiente.",
+    "Revisa también la corrección factual de toda la explicación, incluso fuera de los requisitos ARC.",
+    "Devuelve erroresFactuales: [] solo si no detectas errores justificados.",
+  ].join("\n\n");
 
   const response = await completeWithOpenRouter(
     JSON.stringify({
@@ -759,25 +667,16 @@ const semanticJudge: SemanticJudge = async (
   );
 
   if (response.refusal && !response.text.trim()) {
-    throw new Error(
-      "El juez semántico rechazó la evaluación.",
-    );
+    throw new Error("El juez semántico rechazó la evaluación.");
   }
 
-  const parsed = parseJson(
-    response.text,
-    judgeOutputSchema,
-  );
+  const parsed = parseJson(response.text, judgeOutputSchema);
 
   if (!parsed) {
-    throw new Error(
-      "El juez semántico devolvió un JSON inválido.",
-    );
+    throw new Error("El juez semántico devolvió un JSON inválido.");
   }
 
-  const receivedIds = parsed.evaluaciones.map(
-    (item) => item.requirementId,
-  );
+  const receivedIds = parsed.evaluaciones.map((item) => item.requirementId);
 
   const valid =
     receivedIds.length === expectedIds.length &&
@@ -797,26 +696,21 @@ const semanticJudge: SemanticJudge = async (
   }
 
   return {
-  evaluaciones: parsed.evaluaciones,
-  erroresFactuales: parsed.erroresFactuales,
-};
+    evaluaciones: parsed.evaluaciones,
+    erroresFactuales: parsed.erroresFactuales,
+  };
 };
 
 // Desactivado por defecto.
 // No genera llamadas adicionales sin autorización.
 const SEMANTIC_GATE_ENABLED = true;
 
-export async function reconstructSource(
-  source: string,
-): Promise<ReconstructResult> {
+export async function reconstructSource(source: string): Promise<ReconstructResult> {
   const trimmed = source.trim();
 
-  const truncated =
-    trimmed.length > MAX_SOURCE_CHARS;
+  const truncated = trimmed.length > MAX_SOURCE_CHARS;
 
-  const content = truncated
-    ? trimmed.slice(0, MAX_SOURCE_CHARS)
-    : trimmed;
+  const content = truncated ? trimmed.slice(0, MAX_SOURCE_CHARS) : trimmed;
 
   try {
     let plan: ComprehensionPlan | null = null;
@@ -827,8 +721,7 @@ export async function reconstructSource(
       if (!plan) {
         return {
           ok: false,
-          error:
-            "No se pudo construir un plan ARC válido.",
+          error: "No se pudo construir un plan ARC válido.",
         };
       }
     }
@@ -842,59 +735,38 @@ export async function reconstructSource(
         ].join("\n\n")
       : content;
 
-    let { text, refusal } =
-      await completeWithOpenRouter(generationInput);
+    let { text, refusal } = await completeWithOpenRouter(generationInput);
 
     if (refusal && !text.trim()) {
       return {
         ok: false,
-        error:
-          "No se puede reconstruir este contenido. Prueba con otro.",
+        error: "No se puede reconstruir este contenido. Prueba con otro.",
       };
     }
 
-    let result = parseJson(
-      text,
-      reconstructionSchema,
-    );
+    let result = parseJson(text, reconstructionSchema);
 
     if (!result) {
       return {
         ok: false,
-        error:
-          "La respuesta llegó incompleta. Inténtalo de nuevo.",
+        error: "La respuesta llegó incompleta. Inténtalo de nuevo.",
       };
     }
 
-    for (
-      let correction = 0;
-      correction <= QUALITY_LIMITS.maxControlledCorrections;
-      correction++
-    ) {
-      let blocking = validateReconstruction(
-        result,
-      ).defects.filter(
-        (defect) =>
-          defect.severity === "critica" ||
-          defect.severity === "relevante",
+    for (let correction = 0; correction <= QUALITY_LIMITS.maxControlledCorrections; correction++) {
+      let blocking = validateReconstruction(result).defects.filter(
+        (defect) => defect.severity === "critica" || defect.severity === "relevante",
       );
 
       if (plan) {
-        const semanticGate =
-          await evaluateExplanation(
-            plan,
-            result,
-            semanticJudge,
-          );
-          console.log("APRENDE QUALITY GATE:", {
-  passed: semanticGate.passed,
-  defects: semanticGate.defects,
-});
+        const semanticGate = await evaluateExplanation(plan, result, semanticJudge);
+        console.log("APRENDE QUALITY GATE:", {
+          passed: semanticGate.passed,
+          defects: semanticGate.defects,
+        });
 
         blocking = semanticGate.defects.filter(
-          (defect) =>
-            defect.severity === "critica" ||
-            defect.severity === "relevante",
+          (defect) => defect.severity === "critica" || defect.severity === "relevante",
         );
       }
 
@@ -906,26 +778,20 @@ export async function reconstructSource(
         };
       }
 
-      if (
-        correction ===
-        QUALITY_LIMITS.maxControlledCorrections
-      ) {
+      if (correction === QUALITY_LIMITS.maxControlledCorrections) {
         break;
       }
 
-      const corrected =
-        await completeWithOpenRouter(
-          [
-            `Contenido original:\n${content}`,
-            plan
-              ? `Plan ARC:\n${JSON.stringify(plan)}`
-              : "",
-            `Salida actual:\n${text}`,
-            buildCorrectionInstruction(blocking),
-          ]
-            .filter(Boolean)
-            .join("\n\n"),
-        );
+      const corrected = await completeWithOpenRouter(
+        [
+          `Contenido original:\n${content}`,
+          plan ? `Plan ARC:\n${JSON.stringify(plan)}` : "",
+          `Salida actual:\n${text}`,
+          buildCorrectionInstruction(blocking),
+        ]
+          .filter(Boolean)
+          .join("\n\n"),
+      );
 
       text = corrected.text;
       refusal = corrected.refusal;
@@ -933,21 +799,16 @@ export async function reconstructSource(
       if (refusal && !text.trim()) {
         return {
           ok: false,
-          error:
-            "No se pudo corregir la explicación. Inténtalo de nuevo.",
+          error: "No se pudo corregir la explicación. Inténtalo de nuevo.",
         };
       }
 
-      const correctedResult = parseJson(
-        text,
-        reconstructionSchema,
-      );
+      const correctedResult = parseJson(text, reconstructionSchema);
 
       if (!correctedResult) {
         return {
           ok: false,
-          error:
-            "La corrección llegó incompleta. Inténtalo de nuevo.",
+          error: "La corrección llegó incompleta. Inténtalo de nuevo.",
         };
       }
 
@@ -956,20 +817,13 @@ export async function reconstructSource(
 
     return {
       ok: false,
-      error:
-        "La explicación no superó la puerta de liberación. Inténtalo de nuevo.",
+      error: "La explicación no superó la puerta de liberación. Inténtalo de nuevo.",
     };
   } catch (error) {
-    console.error(
-      "reconstructSource failed",
-      error,
-    );
+    console.error("reconstructSource failed", error);
 
     if (error instanceof OpenRouterError) {
-      if (
-        error.message ===
-        "OpenRouter 401: OPENROUTER_API_KEY is not set"
-      ) {
+      if (error.message === "OpenRouter 401: OPENROUTER_API_KEY is not set") {
         return {
           ok: false,
           error:
@@ -977,52 +831,43 @@ export async function reconstructSource(
         };
       }
 
-      if (
-        error.status === 401 ||
-        error.status === 403
-      ) {
+      if (error.status === 401 || error.status === 403) {
         return {
           ok: false,
-          error:
-            "La clave de OpenRouter no es válida. Revísala en los ajustes de la app.",
+          error: "La clave de OpenRouter no es válida. Revísala en los ajustes de la app.",
         };
       }
 
       if (error.status === 402) {
         return {
           ok: false,
-          error:
-            "La cuenta de OpenRouter no tiene saldo disponible. Inténtalo más tarde.",
+          error: "La cuenta de OpenRouter no tiene saldo disponible. Inténtalo más tarde.",
         };
       }
 
       if (error.status === 429) {
         return {
           ok: false,
-          error:
-            "Hay demasiadas solicitudes ahora mismo. Espera un momento.",
+          error: "Hay demasiadas solicitudes ahora mismo. Espera un momento.",
         };
       }
 
       if (error.status === 504) {
         return {
           ok: false,
-          error:
-            "La reconstrucción tardó demasiado. Inténtalo de nuevo.",
+          error: "La reconstrucción tardó demasiado. Inténtalo de nuevo.",
         };
       }
 
       return {
         ok: false,
-        error:
-          "No se pudo reconstruir el contenido. Inténtalo de nuevo.",
+        error: "No se pudo reconstruir el contenido. Inténtalo de nuevo.",
       };
     }
 
     return {
       ok: false,
-      error:
-        "No se pudo completar la evaluación o reconstrucción. Inténtalo de nuevo.",
+      error: "No se pudo completar la evaluación o reconstrucción. Inténtalo de nuevo.",
     };
   }
 }

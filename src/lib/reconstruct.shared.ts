@@ -30,8 +30,7 @@ export const reconstructionSchema = z.object({
 export type Reconstruction = z.infer<typeof reconstructionSchema>;
 
 export type ReconstructResult =
-  | { ok: true; result: Reconstruction; truncated: boolean }
-  | { ok: false; error: string };
+  { ok: true; result: Reconstruction; truncated: boolean } | { ok: false; error: string };
 
 export type QualitySeverity = "critica" | "relevante" | "menor";
 
@@ -49,7 +48,7 @@ export type QualityDefect = {
     | "INVALID_EMPHASIS"
     | "DUPLICATE_EMPHASIS"
     | "EMPTY_METADATA"
-        | "INVALID_PAUSE"
+    | "INVALID_PAUSE"
     | "MISSING_TRANSITION"
     | "FACTUAL_ERROR";
   message: string;
@@ -72,12 +71,14 @@ export type ComprehensionPlan = {
 };
 export const comprehensionPlanSchema = z.object({
   objetivo: z.string().min(1),
-  requisitos: z.array(z.object({
-    id: z.string().min(1),
-    descripcion: z.string().min(1),
-    tipo: z.enum(["fundamento", "relacion", "mecanismo"]),
-    obligatorio: z.boolean(),
-  })),
+  requisitos: z.array(
+    z.object({
+      id: z.string().min(1),
+      descripcion: z.string().min(1),
+      tipo: z.enum(["fundamento", "relacion", "mecanismo"]),
+      obligatorio: z.boolean(),
+    }),
+  ),
 });
 export type SemanticAssessment = {
   requirementId: string;
@@ -95,16 +96,14 @@ export function validateSemanticAssessment(
   for (const requirement of plan.requisitos) {
     if (!requirement.obligatorio) continue;
 
-    const assessment = assessments.find(
-      (item) => item.requirementId === requirement.id,
-    );
+    const assessment = assessments.find((item) => item.requirementId === requirement.id);
 
     if (
-  !assessment ||
-  !assessment.fulfilled ||
-  !assessment.evidence.trim() ||
-  !assessment.explanation.trim()
-) {
+      !assessment ||
+      !assessment.fulfilled ||
+      !assessment.evidence.trim() ||
+      !assessment.explanation.trim()
+    ) {
       defects.push({
         severity: "relevante",
         code: "MISSING_TRANSITION",
@@ -113,9 +112,7 @@ export function validateSemanticAssessment(
     }
   }
   if (result) {
-    const content = result.bloques
-      .map((block) => block.contenido)
-      .join("\n\n");
+    const content = result.bloques.map((block) => block.contenido).join("\n\n");
 
     for (const assessment of assessments) {
       if (
@@ -151,16 +148,10 @@ const normalizeParagraph = (text: string): string =>
     .replace(/\s+/g, " ")
     .trim();
 
-export function validateReconstruction(
-  result: Reconstruction,
-): QualityGateResult {
+export function validateReconstruction(result: Reconstruction): QualityGateResult {
   const defects: QualityDefect[] = [];
 
-  const add = (
-    severity: QualitySeverity,
-    code: QualityDefect["code"],
-    message: string,
-  ) => {
+  const add = (severity: QualitySeverity, code: QualityDefect["code"], message: string) => {
     defects.push({ severity, code, message });
   };
 
@@ -187,11 +178,7 @@ export function validateReconstruction(
     const unitKey = normalizeParagraph(content);
 
     if (unitKey.length >= 30 && seenUnits.has(unitKey)) {
-      add(
-        "relevante",
-        "REPEATED_UNIT",
-        `La unidad ${unit} repite contenido de otra unidad.`,
-      );
+      add("relevante", "REPEATED_UNIT", `La unidad ${unit} repite contenido de otra unidad.`);
     }
     seenUnits.add(unitKey);
 
@@ -199,11 +186,7 @@ export function validateReconstruction(
       const longLine = content
         .replace(/\r/g, "")
         .split("\n")
-        .some(
-          (line) =>
-            Array.from(line).length >
-            QUALITY_LIMITS.maxDiagramLineChars,
-        );
+        .some((line) => Array.from(line).length > QUALITY_LIMITS.maxDiagramLineChars);
 
       if (longLine) {
         add(
@@ -220,11 +203,7 @@ export function validateReconstruction(
       const normalized = normalizeParagraph(paragraph);
 
       if (!normalized) {
-        add(
-          "menor",
-          "EMPTY_PARAGRAPH",
-          `La unidad ${unit} contiene un párrafo vacío.`,
-        );
+        add("menor", "EMPTY_PARAGRAPH", `La unidad ${unit} contiene un párrafo vacío.`);
         return;
       }
 
@@ -237,11 +216,7 @@ export function validateReconstruction(
       }
 
       if (normalized.length >= 20 && seenParagraphs.has(normalized)) {
-        add(
-          "relevante",
-          "REPEATED_PARAGRAPH",
-          `La unidad ${unit} repite un párrafo anterior.`,
-        );
+        add("relevante", "REPEATED_PARAGRAPH", `La unidad ${unit} repite un párrafo anterior.`);
       }
 
       seenParagraphs.add(normalized);
@@ -261,11 +236,7 @@ export function validateReconstruction(
       }
 
       if (key && seenEmphasis.has(key)) {
-        add(
-          "menor",
-          "DUPLICATE_EMPHASIS",
-          `La unidad ${unit} repite un énfasis.`,
-        );
+        add("menor", "DUPLICATE_EMPHASIS", `La unidad ${unit} repite un énfasis.`);
       }
 
       seenEmphasis.add(key);
@@ -282,59 +253,40 @@ export function validateReconstruction(
     ];
 
     if (metadata.some((items) => items?.some((item) => !item.trim()))) {
-      add(
-        "relevante",
-        "EMPTY_METADATA",
-        `La unidad ${unit} contiene metadatos vacíos.`,
-      );
+      add("relevante", "EMPTY_METADATA", `La unidad ${unit} contiene metadatos vacíos.`);
     }
 
-    if (
-      index === result.bloques.length - 1 &&
-      block.pausa === "seccion"
-    ) {
-      add(
-        "menor",
-        "INVALID_PAUSE",
-        "La última unidad no necesita una pausa de sección posterior.",
-      );
+    if (index === result.bloques.length - 1 && block.pausa === "seccion") {
+      add("menor", "INVALID_PAUSE", "La última unidad no necesita una pausa de sección posterior.");
     }
   });
-// Comprobar metadatos de continuidad entre unidades
-for (let i = 1; i < result.bloques.length; i++) {
-  const anterior = result.bloques[i - 1];
-  const actual = result.bloques[i];
+  // Comprobar metadatos de continuidad entre unidades
+  for (let i = 1; i < result.bloques.length; i++) {
+    const anterior = result.bloques[i - 1];
+    const actual = result.bloques[i];
 
-  if (!anterior || !actual) continue;
+    if (!anterior || !actual) continue;
 
-  const relaciones = actual.relaciones ?? [];
-  const secuencias = actual.secuencias ?? [];
+    const relaciones = actual.relaciones ?? [];
+    const secuencias = actual.secuencias ?? [];
 
-  if (
-    relaciones.length === 0 &&
-    secuencias.length === 0 &&
-    actual.nombre.trim() !== ""
-  ) {
-    defects.push({
-      severity: "menor",
-      code: "MISSING_TRANSITION",
-      message: `La unidad ${i + 1} no declara relaciones ni secuencias con el desarrollo anterior.`,
-    });
+    if (relaciones.length === 0 && secuencias.length === 0 && actual.nombre.trim() !== "") {
+      defects.push({
+        severity: "menor",
+        code: "MISSING_TRANSITION",
+        message: `La unidad ${i + 1} no declara relaciones ni secuencias con el desarrollo anterior.`,
+      });
+    }
   }
-}
   return {
     passed: !defects.some(
-      (defect) =>
-        defect.severity === "critica" ||
-        defect.severity === "relevante",
+      (defect) => defect.severity === "critica" || defect.severity === "relevante",
     ),
     defects,
   };
 }
 
-export function buildCorrectionInstruction(
-  defects: QualityDefect[],
-): string {
+export function buildCorrectionInstruction(defects: QualityDefect[]): string {
   return [
     "Corrige localmente únicamente los defectos identificados.",
     "Conserva el significado y los fundamentos necesarios.",
@@ -343,23 +295,17 @@ export function buildCorrectionInstruction(
     "Revisa las relaciones y la continuidad después de corregir.",
     "Devuelve el contrato JSON completo y válido.",
     ...defects.map(
-      (defect) =>
-        `- ${defect.severity.toUpperCase()}: ${defect.code}: ${defect.message}`,
+      (defect) => `- ${defect.severity.toUpperCase()}: ${defect.code}: ${defect.message}`,
     ),
   ].join("\n");
 }
 
-export type PublicUrlCheck =
-  | { ok: true; url: URL }
-  | { ok: false };
+export type PublicUrlCheck = { ok: true; url: URL } | { ok: false };
 
 function isPrivateIpv4(host: string): boolean {
   const parts = host.split(".");
 
-  if (
-    parts.length !== 4 ||
-    parts.some((part) => !/^\d{1,3}$/.test(part))
-  ) {
+  if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part))) {
     return false;
   }
 
@@ -370,7 +316,7 @@ function isPrivateIpv4(host: string): boolean {
   }
 
   const a = numbers[0] ?? 0;
-const b = numbers[1] ?? 0;
+  const b = numbers[1] ?? 0;
 
   return (
     a === 0 ||

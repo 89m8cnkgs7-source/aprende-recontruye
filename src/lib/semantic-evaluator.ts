@@ -1,22 +1,15 @@
-﻿import type {
+import type {
   ComprehensionPlan,
   SemanticAssessment,
   Reconstruction,
 } from "./reconstruct.shared";
-export type SemanticVerdict =
-  | "cumplido"
-  | "incumplido"
-  | "indeterminado";
+
+export type SemanticVerdict = "cumplido" | "incumplido" | "indeterminado";
 export type FactualDefect = {
   severity: "critica" | "relevante" | "menor";
   claim: string;
   explanation: string;
   correction: string;
-};
-
-export type SemanticReview = {
-  evaluaciones: SemanticJudgment[];
-  erroresFactuales: FactualDefect[];
 };
 export type SemanticJudgment = {
   requirementId: string;
@@ -24,11 +17,16 @@ export type SemanticJudgment = {
   evidence: string;
   explanation: string;
 };
+export type SemanticReview = {
+  evaluaciones: SemanticJudgment[];
+  erroresFactuales: FactualDefect[];
+};
 export type SemanticJudge = (
   plan: ComprehensionPlan,
   result: Reconstruction,
 ) => Promise<SemanticReview>;
 
+/** Compatibility projection. Use the full review for Quality Gate decisions. */
 export function convertJudgments(
   judgments: SemanticJudgment[],
 ): SemanticAssessment[] {
@@ -39,16 +37,10 @@ export function convertJudgments(
     explanation: item.explanation,
   }));
 }
-export function createSemanticEvaluator(
-  judge: SemanticJudge,
-) {
-  return async (
-    plan: ComprehensionPlan,
-    result: Reconstruction,
-  ): Promise<SemanticAssessment[]> => {
-       const review = await judge(plan, result);
-    return convertJudgments(review.evaluaciones);
-  };
+
+/** Preserve verdicts and factual findings for downstream evaluation. */
+export function createSemanticEvaluator(judge: SemanticJudge): SemanticJudge {
+  return async (plan, result) => judge(plan, result);
 }
 
 export const SEMANTIC_JUDGE_INSTRUCTIONS = `
