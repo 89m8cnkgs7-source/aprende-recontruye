@@ -13,26 +13,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - name: Block reserved and special-purpose IPv4 ranges
+      - name: Reject reserved IPv4 URL destinations
         run: |
           python3 - <<'PY'
           from pathlib import Path
           p = Path('src/lib/reconstruct.shared.ts')
           s = p.read_text()
-          old = '    a === 192 && b === 168) ||\n    a >= 224'
-          new = '''    (a === 192 && b === 168) ||
-    (a === 192 && b === 0) ||
-    (a === 192 && b === 0 && numbers[2] === 2) ||
-    (a === 198 && (b === 18 || b === 19 || b === 51)) ||
-    (a === 203 && b === 0 && numbers[2] === 113) ||
+          old = '(a === 192 && b === 168) ||\n    a >= 224'
+          new = '''(a === 192 && b === 168) ||
+    (a === 192 && b === 0 && (numbers[2] === 0 || numbers[2] === 2)) ||
+    (a === 198 && (b === 18 || b === 19)) ||
     (a === 198 && b === 51 && numbers[2] === 100) ||
+    (a === 203 && b === 0 && numbers[2] === 113) ||
     a >= 224'''
-          # 192.0.2.0/24 and 198.51.100.0/24 need exact checks.
-          new = new.replace('(a === 192 && b === 0) ||', '(a === 192 && b === 0 && numbers[2] === 0) ||')
-          new = new.replace('(a === 198 && (b === 18 || b === 19 || b === 51)) ||', '(a === 198 && (b === 18 || b === 19)) ||')
           if old not in s:
               raise SystemExit('Expected validation code not found; no patch applied')
-          p.write_text(s.replace(old,new,1))
+          p.write_text(s.replace(old, new, 1))
           PY
           bunx prettier --write src/lib/reconstruct.shared.ts
       - run: bun run lint
