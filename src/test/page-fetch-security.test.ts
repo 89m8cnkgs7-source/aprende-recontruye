@@ -15,10 +15,13 @@ describe("page fetch redirect safety", () => {
     "http://<scrubbed-url-domain>",
     "file:///etc/passwd",
   ])("rejects unsafe redirect %s without requesting its target", async (location) => {
-    const mocked = vi.fn(async () => new Response(null, {
-      status: 302,
-      headers: { location },
-    }));
+    const mocked = vi.fn(
+      async () =>
+        new Response(null, {
+          status: 302,
+          headers: { location },
+        }),
+    );
     globalThis.fetch = mocked as typeof fetch;
     const result = await fetchPageText("https://<scrubbed-url-domain>/start");
     expect(result.ok).toBe(false);
@@ -28,9 +31,12 @@ describe("page fetch redirect safety", () => {
   });
 
   it("allows a public relative redirect", async () => {
-    const mocked = vi.fn()
+    const mocked = vi
+      .fn()
       .mockResolvedValueOnce(new Response(null, { status: 302, headers: { location: "/article" } }))
-      .mockResolvedValueOnce(new Response("A".repeat(100), { status: 200, headers: { "content-type": "text/plain" } }));
+      .mockResolvedValueOnce(
+        new Response("A".repeat(100), { status: 200, headers: { "content-type": "text/plain" } }),
+      );
     globalThis.fetch = mocked as typeof fetch;
     const result = await fetchPageText("https://<scrubbed-url-domain>/start");
     expect(result.ok).toBe(true);
@@ -39,7 +45,9 @@ describe("page fetch redirect safety", () => {
   });
 
   it("rejects redirect loops after the configured limit", async () => {
-    const mocked = vi.fn(async () => new Response(null, { status: 302, headers: { location: "/again" } }));
+    const mocked = vi.fn(
+      async () => new Response(null, { status: 302, headers: { location: "/again" } }),
+    );
     globalThis.fetch = mocked as typeof fetch;
     const result = await fetchPageText("https://<scrubbed-url-domain>/start");
     expect(result.ok).toBe(false);
