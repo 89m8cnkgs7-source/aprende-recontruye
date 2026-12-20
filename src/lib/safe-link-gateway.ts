@@ -12,9 +12,7 @@ export type SafeLinkGatewayRequest = {
   timeoutMs: number;
 };
 
-export type SafeLinkGatewayResponse =
-  | { ok: true; text: string }
-  | { ok: false; error: string };
+export type SafeLinkGatewayResponse = { ok: true; text: string } | { ok: false; error: string };
 
 export function createSafeLinkGatewayRequest(rawUrl: string): SafeLinkGatewayRequest | null {
   const checked = checkPublicUrl(rawUrl);
