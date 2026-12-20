@@ -1,28 +1,25 @@
-﻿import type {
+import type {
   ComprehensionPlan,
   SemanticAssessment,
   Reconstruction,
 } from "./reconstruct.shared";
-export type SemanticVerdict =
-  | "cumplido"
-  | "incumplido"
-  | "indeterminado";
+
+export type SemanticVerdict = "cumplido" | "incumplido" | "indeterminado";
 export type FactualDefect = {
   severity: "critica" | "relevante" | "menor";
   claim: string;
   explanation: string;
   correction: string;
 };
-
-export type SemanticReview = {
-  evaluaciones: SemanticJudgment[];
-  erroresFactuales: FactualDefect[];
-};
 export type SemanticJudgment = {
   requirementId: string;
   verdict: SemanticVerdict;
   evidence: string;
   explanation: string;
+};
+export type SemanticReview = {
+  evaluaciones: SemanticJudgment[];
+  erroresFactuales: FactualDefect[];
 };
 export type SemanticJudge = (
   plan: ComprehensionPlan,
@@ -39,14 +36,13 @@ export function convertJudgments(
     explanation: item.explanation,
   }));
 }
-export function createSemanticEvaluator(
-  judge: SemanticJudge,
-) {
+
+export function createSemanticEvaluator(judge: SemanticJudge) {
   return async (
     plan: ComprehensionPlan,
     result: Reconstruction,
   ): Promise<SemanticAssessment[]> => {
-       const review = await judge(plan, result);
+    const review = await judge(plan, result);
     return convertJudgments(review.evaluaciones);
   };
 }
@@ -58,7 +54,7 @@ Para cada requisito obligatorio:
 1. Determina si está realmente desarrollado.
 2. Comprueba fundamentos, relaciones y mecanismos necesarios.
 3. Distingue mencionar un concepto de explicar su funcionamiento.
-4. Identifica evidencia textual exacta.
+4. Identifica evidencia textual exacta de la explicación, conservando las palabras y la puntuación.
 5. Justifica brevemente el dictamen.
 
 Devuelve:
@@ -67,8 +63,9 @@ Devuelve:
 - indeterminado: evidencia insuficiente para decidir.
 
 No apruebes por longitud, palabras clave o metadatos.
-No inventes evidencia.
+No inventes evidencia ni sustituyas la cita por una paráfrasis.
 `;
+
 export const ARC_PLAN_INSTRUCTIONS = `
 Reconstruye el objetivo de comprensión antes de redactar.
 
