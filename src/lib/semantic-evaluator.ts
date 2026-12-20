@@ -1,12 +1,5 @@
-﻿import type {
-  ComprehensionPlan,
-  SemanticAssessment,
-  Reconstruction,
-} from "./reconstruct.shared";
-export type SemanticVerdict =
-  | "cumplido"
-  | "incumplido"
-  | "indeterminado";
+﻿import type { ComprehensionPlan, SemanticAssessment, Reconstruction } from "./reconstruct.shared";
+export type SemanticVerdict = "cumplido" | "incumplido" | "indeterminado";
 export type FactualDefect = {
   severity: "critica" | "relevante" | "menor";
   claim: string;
@@ -29,9 +22,7 @@ export type SemanticJudge = (
   result: Reconstruction,
 ) => Promise<SemanticReview>;
 
-export function convertJudgments(
-  judgments: SemanticJudgment[],
-): SemanticAssessment[] {
+export function convertJudgments(judgments: SemanticJudgment[]): SemanticAssessment[] {
   return judgments.map((item) => ({
     requirementId: item.requirementId,
     fulfilled: item.verdict === "cumplido",
@@ -39,14 +30,9 @@ export function convertJudgments(
     explanation: item.explanation,
   }));
 }
-export function createSemanticEvaluator(
-  judge: SemanticJudge,
-) {
-  return async (
-    plan: ComprehensionPlan,
-    result: Reconstruction,
-  ): Promise<SemanticAssessment[]> => {
-       const review = await judge(plan, result);
+export function createSemanticEvaluator(judge: SemanticJudge) {
+  return async (plan: ComprehensionPlan, result: Reconstruction): Promise<SemanticAssessment[]> => {
+    const review = await judge(plan, result);
     return convertJudgments(review.evaluaciones);
   };
 }
