@@ -8,12 +8,11 @@ export function createReconstructionBudget(
   now: () => number = Date.now,
 ) {
   const deadline = now() + totalMs;
+  const remainingMs = (): number => Math.max(0, deadline - now());
   return {
-    remainingMs(): number {
-      return Math.max(0, deadline - now());
-    },
+    remainingMs,
     timeoutMs(perCallMs: number): number {
-      const remaining = this.remainingMs();
+      const remaining = remainingMs();
       if (remaining <= 0) throw new Error("RECONSTRUCTION_DEADLINE_EXCEEDED");
       return Math.min(perCallMs, remaining);
     },
