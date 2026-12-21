@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { fetchPageText, reconstructSource } from "./reconstruct.server";
+import { reconstructSource } from "./reconstruct.server";
 import type { ReconstructResult } from "./reconstruct.shared";
 
 const inputSchema = z.discriminatedUnion("kind", [
@@ -21,7 +21,11 @@ export const reconstruct = createServerFn({ method: "POST" })
       );
     }
 
-    const page = await fetchPageText(data.url);
-    if (!page.ok) return { ok: false, error: page.error };
-    return reconstructSource(page.text);
+    // Fail closed: the existing fetchPageText uses unrestricted fetch. A URL
+    // syntax check cannot prevent DNS rebinding or private destination access.
+    // Re-enable links only after verified public egress is wired and tested.
+    return {
+      ok: false,
+      error: "La lectura de enlaces está temporalmente deshabilitada por seguridad. Pega el texto o sube un PDF.",
+    };
   });
