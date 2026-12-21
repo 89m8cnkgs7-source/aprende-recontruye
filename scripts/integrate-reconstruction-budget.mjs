@@ -1,8 +1,10 @@
 // Run from repository root: node scripts/integrate-reconstruction-budget.mjs
-// This guarded one-time migration refuses to modify a file if any anchor differs.
+// Refuse to write unless every expected anchor matches exactly once.
 import { readFileSync, writeFileSync } from 'node:fs';
 const file = 'src/lib/reconstruct.server.ts';
-let source = readFileSync(file, 'utf8');
+const raw = readFileSync(file, 'utf8');
+const crlf = raw.includes('\r\n');
+let source = raw.replace(/\r\n/g, '\n');
 const original = source;
 function replaceOnce(before, after) {
   const count = source.split(before).length - 1;
@@ -25,5 +27,5 @@ replaceOnce('            semanticJudge,\n          );', '            makeSemanti
 replaceOnce('            buildCorrectionInstruction(blocking),\n          ]\n            .filter(Boolean)\n            .join("\\n\\n"),\n        );', '            buildCorrectionInstruction(blocking),\n          ]\n            .filter(Boolean)\n            .join("\\n\\n"),\n          RESPONSE_FORMAT, INSTRUCTIONS, budget, "correction",\n        );');
 replaceOnce('    if (error instanceof OpenRouterError) {', '    if (error instanceof Error && error.message === "RECONSTRUCTION_DEADLINE_EXCEEDED") {\n      return { ok: false, error: "La reconstrucción superó el límite total de 180 segundos." };\n    }\n\n    if (error instanceof OpenRouterError) {');
 if (source === original) throw new Error('No changes generated');
-writeFileSync(file, source, 'utf8');
+writeFileSync(file, crlf ? source.replace(/\n/g, '\r\n') : source, 'utf8');
 console.log('Integrated budget and stage telemetry into', file);
