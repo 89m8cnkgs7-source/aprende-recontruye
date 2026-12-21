@@ -16,6 +16,7 @@ import {
 } from "./reconstruct.shared";
 
 import { evaluateExplanation } from "./semantic-gate";
+import { createReconstructionBudget, logReconstructionStage, type ReconstructionStage } from "./reconstruction-budget";
 
 import {
   ARC_PLAN_INSTRUCTIONS,
@@ -499,6 +500,8 @@ async function completeWithOpenRouter(
   content: string,
   responseFormat: ResponseFormat = RESPONSE_FORMAT,
   systemInstructions: string = INSTRUCTIONS,
+  budget?: ReturnType<typeof createReconstructionBudget>,
+  stage?: ReconstructionStage,
 ): Promise<{ text: string; refusal: string }> {
   const apiKey = process.env["OPENROUTER_API_KEY"];
 
@@ -509,12 +512,11 @@ async function completeWithOpenRouter(
     );
   }
 
+  const started = Date.now();
   const controller = new AbortController();
-
-  const timeout = setTimeout(
-    () => controller.abort(),
-    QUALITY_LIMITS.openRouterTimeoutMs,
-  );
+  const timeoutMs = budget ? budget.timeoutMs(QUALITY_LIMITS.openRouterTimeoutMs) : QUALITY_LIMITS.openRouterTimeoutMs;
+  let outcome: "ok" | "error" | "timeout" = "error";
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(OPENROUTER_URL, {
@@ -617,9 +619,11 @@ async function completeWithOpenRouter(
       await reader.cancel().catch(() => undefined);
     }
 
+    outcome = "ok";
     return { text, refusal };
   } catch (error) {
     if (controller.signal.aborted) {
+      outcome = "timeout";
       throw new OpenRouterError(
         504,
         "OpenRouter request timed out",
@@ -629,6 +633,7 @@ async function completeWithOpenRouter(
     throw error;
   } finally {
     clearTimeout(timeout);
+    if (stage) logReconstructionStage(stage, outcome, Date.now() - started);
   }
 }
 
@@ -690,11 +695,14 @@ function buildArcPlanRequest(
 
 async function generateArcPlan(
   content: string,
+  budget: ReturnType<typeof createReconstructionBudget>,
 ): Promise<ComprehensionPlan | null> {
   const response = await completeWithOpenRouter(
     buildArcPlanRequest(content),
     ARC_PLAN_RESPONSE_FORMAT,
     ARC_PLAN_INSTRUCTIONS,
+    budget,
+    "arc",
   );
 
   if (
@@ -722,7 +730,7 @@ async function generateArcPlan(
     : null;
 }
 
-const semanticJudge: SemanticJudge = async (
+const makeSemanticJudge = (budget: ReturnType<typeof createReconstructionBudget>): SemanticJudge => async (
   plan,
   result,
 ): Promise<SemanticReview> => {
@@ -756,6 +764,8 @@ const semanticJudge: SemanticJudge = async (
     }),
     SEMANTIC_JUDGE_RESPONSE_FORMAT,
     instructions,
+    budget,
+    "judge",
   );
 
   if (response.refusal && !response.text.trim()) {
@@ -817,12 +827,13 @@ export async function reconstructSource(
   const content = truncated
     ? trimmed.slice(0, MAX_SOURCE_CHARS)
     : trimmed;
+  const budget = createReconstructionBudget();
 
   try {
     let plan: ComprehensionPlan | null = null;
 
     if (SEMANTIC_GATE_ENABLED) {
-      plan = await generateArcPlan(content);
+      plan = await generateArcPlan(content, budget);
 
       if (!plan) {
         return {
@@ -843,7 +854,7 @@ export async function reconstructSource(
       : content;
 
     let { text, refusal } =
-      await completeWithOpenRouter(generationInput);
+      await completeWithOpenRouter(generationInput, RESPONSE_FORMAT, INSTRUCTIONS, budget, "generation");
 
     if (refusal && !text.trim()) {
       return {
@@ -884,7 +895,7 @@ export async function reconstructSource(
           await evaluateExplanation(
             plan,
             result,
-            semanticJudge,
+            makeSemanticJudge(budget),
           );
           console.log("APRENDE QUALITY GATE:", {
   passed: semanticGate.passed,
@@ -925,6 +936,7 @@ export async function reconstructSource(
           ]
             .filter(Boolean)
             .join("\n\n"),
+          RESPONSE_FORMAT, INSTRUCTIONS, budget, "correction",
         );
 
       text = corrected.text;
@@ -964,6 +976,10 @@ export async function reconstructSource(
       "reconstructSource failed",
       error,
     );
+
+    if (error instanceof Error && error.message === "RECONSTRUCTION_DEADLINE_EXCEEDED") {
+      return { ok: false, error: "La reconstrucción superó el límite total de 180 segundos." };
+    }
 
     if (error instanceof OpenRouterError) {
       if (
