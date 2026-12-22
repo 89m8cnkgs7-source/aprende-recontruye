@@ -1,49 +1,42 @@
-import { fireEvent, render, screen, cleanup } from "@testing-library/react";
+﻿import { fireEvent, render, screen, cleanup } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AprendeSessionProvider, useAprendeSession } from "@/lib/aprende-session";
 
-vi.mock("@/lib/reconstruction-pdf", () => ({ buildReconstructionPdf: vi.fn() }));
+vi.mock("@/lib/reconstruction-pdf", () => ({
+  buildReconstructionPdf: vi.fn(),
+}));
+
 afterEach(cleanup);
 
 function Entrada() {
   const session = useAprendeSession();
+
   return (
     <>
+      <button onClick={() => session.setMode("buscar")}>Buscar</button>
+      <button onClick={() => session.setMode("texto")}>Texto</button>
+      <p data-testid="modo">{session.mode}</p>
+
       <input
         aria-label="Tema"
         value={session.query}
         onChange={(e) => session.setQuery(e.target.value)}
       />
+
       <input
         aria-label="Texto"
         value={session.text}
         onChange={(e) => session.setText(e.target.value)}
       />
-      <input
-        aria-label="Enlace"
-        value={session.url}
-        onChange={(e) => session.setUrl(e.target.value)}
-      />
-      <button
-        onClick={() =>
-          session.setPdf({
-            status: "ready",
-            name: "entrada.pdf",
-            pages: 1,
-            text: "Contenido del PDF",
-          })
-        }
-      >
-        Elegir PDF
-      </button>
-      <p>{session.pdf.status === "ready" ? session.pdf.name : "Sin PDF"}</p>
     </>
   );
 }
+
 function Harness() {
   const [reading, setReading] = useState(false);
+
   return (
     <AprendeSessionProvider>
       <button onClick={() => setReading(!reading)}>{reading ? "ATRÁS" : "Abrir lectura"}</button>
@@ -62,28 +55,27 @@ describe("Input preserved when returning from reading", () => {
     fireEvent.click(screen.getByText("ATRÁS"));
     expect(screen.getByLabelText("Tema")).toHaveValue("Cómo funciona la fotosíntesis");
   });
+
   it("keeps pasted text", () => {
     render(<Harness />);
-    fireEvent.change(screen.getByLabelText("Texto"), { target: { value: "Mi texto original" } });
-    fireEvent.click(screen.getByText("Abrir lectura"));
-    expect(screen.queryByLabelText("Texto")).toBeNull();
-    fireEvent.click(screen.getByText("ATRÁS"));
-    expect(screen.getByLabelText("Texto")).toHaveValue("Mi texto original");
-  });
-  it("keeps the link", () => {
-    render(<Harness />);
-    fireEvent.change(screen.getByLabelText("Enlace"), {
-      target: { value: "https://example.com/tema" },
+    fireEvent.change(screen.getByLabelText("Texto"), {
+      target: { value: "Mi texto original" },
     });
     fireEvent.click(screen.getByText("Abrir lectura"));
     fireEvent.click(screen.getByText("ATRÁS"));
-    expect(screen.getByLabelText("Enlace")).toHaveValue("https://example.com/tema");
+    expect(screen.getByLabelText("Texto")).toHaveValue("Mi texto original");
   });
-  it("keeps the selected PDF", () => {
+
+  it("starts in search mode", () => {
     render(<Harness />);
-    fireEvent.click(screen.getByText("Elegir PDF"));
-    fireEvent.click(screen.getByText("Abrir lectura"));
-    fireEvent.click(screen.getByText("ATRÁS"));
-    expect(screen.getByText("entrada.pdf")).toBeInTheDocument();
+    expect(screen.getByTestId("modo")).toHaveTextContent("buscar");
+  });
+
+  it("switches between search and text modes", () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByText("Texto"));
+    expect(screen.getByTestId("modo")).toHaveTextContent("texto");
+    fireEvent.click(screen.getByText("Buscar"));
+    expect(screen.getByTestId("modo")).toHaveTextContent("buscar");
   });
 });

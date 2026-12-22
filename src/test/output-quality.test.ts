@@ -92,14 +92,11 @@ describe("APRENDE mandatory output protocol", () => {
       ],
     });
 
-    expect(
-      gate.defects.map((defect) => defect.code),
-    ).toContain("EMPTY_UNIT");
+    expect(gate.defects.map((defect) => defect.code)).toContain("EMPTY_UNIT");
   });
 
   it("rejects repeated and structurally saturated paragraphs", () => {
-    const repeated =
-      "La energía se transforma sin desaparecer.";
+    const repeated = "La energía se transforma sin desaparecer.";
 
     const gate = validateReconstruction({
       titulo: "Continuidad",
@@ -122,9 +119,7 @@ describe("APRENDE mandatory output protocol", () => {
       ],
     });
 
-    const codes = gate.defects.map(
-      (defect) => defect.code,
-    );
+    const codes = gate.defects.map((defect) => defect.code);
 
     expect(codes).toContain("REPEATED_PARAGRAPH");
     expect(codes).toContain("SATURATED_PARAGRAPH");
@@ -137,25 +132,18 @@ describe("APRENDE mandatory output protocol", () => {
         {
           nombre: "Esquema",
           tipo: "diagrama",
-          contenido:
-            "Esta línea excede deliberadamente los cuarenta caracteres permitidos.",
+          contenido: "Esta línea excede deliberadamente los cuarenta caracteres permitidos.",
         },
       ],
     });
 
-    expect(
-      gate.defects.map((defect) => defect.code),
-    ).toContain("LONG_DIAGRAM_LINE");
+    expect(gate.defects.map((defect) => defect.code)).toContain("LONG_DIAGRAM_LINE");
   });
 
   it("limits additional corrections and request time", () => {
-    expect(
-      QUALITY_LIMITS.maxControlledCorrections,
-    ).toBe(2);
+    expect(QUALITY_LIMITS.maxControlledCorrections).toBe(2);
 
-    expect(
-      QUALITY_LIMITS.openRouterTimeoutMs,
-    ).toBeGreaterThan(0);
+    expect(QUALITY_LIMITS.openRouterTimeoutMs).toBeGreaterThan(0);
   });
 
   it("builds a localized correction instruction", () => {
@@ -167,159 +155,107 @@ describe("APRENDE mandatory output protocol", () => {
       },
     ]);
 
-    expect(instruction).toContain(
-      "Corrige localmente",
-    );
+    expect(instruction).toContain("Corrige localmente");
 
-    expect(instruction).toContain(
-      "REPEATED_PARAGRAPH",
-    );
+    expect(instruction).toContain("REPEATED_PARAGRAPH");
   });
 
   it("preserves the normative master and has a protocol document", () => {
     const root = resolve(process.cwd());
 
-    const master = readFileSync(
-      resolve(root, "APRENDE_ENGINE_MASTER.md"),
-      "utf8",
-    );
+    const master = readFileSync(resolve(root, "APRENDE_ENGINE_MASTER.md"), "utf8");
 
-    const protocol = readFileSync(
-      resolve(root, "APRENDE_OUTPUT_PROTOCOL.md"),
-      "utf8",
-    );
+    const protocol = readFileSync(resolve(root, "APRENDE_OUTPUT_PROTOCOL.md"), "utf8");
 
-    expect(master).toContain(
-      "APRENDE ENGINE 1.17",
-    );
+    expect(master).toContain("APRENDE ENGINE 1.17");
 
-    expect(master).toContain(
-      "1. IDENTIDAD Y PROPÓSITO",
-    );
+    expect(master).toContain("1. IDENTIDAD Y PROPÓSITO");
 
-    expect(protocol).toContain(
-      "Diez puntos obligatorios",
-    );
+    expect(protocol).toContain("Diez puntos obligatorios");
 
-    expect(protocol).toContain(
-      "Quality Gate",
-    );
+    expect(protocol).toContain("Quality Gate");
   });
 
   it("generates a stable PDF filename", () => {
-    expect(
-      pdfFileName("¿Qué es la gravedad?"),
-    ).toBe("aprende-que-es-la-gravedad.pdf");
+    expect(pdfFileName("¿Qué es la gravedad?")).toBe("aprende-que-es-la-gravedad.pdf");
   });
 
   it("rejects an encyclopedic explanation without a developed mechanism", async () => {
-    const gate = await evaluateExplanation(
-      orbitalPlan,
-      superficial,
-      async () => [
-        {
-          requirementId: "orbita",
-          verdict: "incumplido",
-          evidence:
-            "La Tierra atrae a los satélites y permite que permanezcan en órbita.",
-          explanation:
-            "Se menciona el resultado, pero no se desarrolla la relación entre aceleración gravitatoria y velocidad tangencial.",
-        },
-      ],
-    );
+    const gate = await evaluateExplanation(orbitalPlan, superficial, async () => [
+      {
+        requirementId: "orbita",
+        verdict: "incumplido",
+        evidence: "La Tierra atrae a los satélites y permite que permanezcan en órbita.",
+        explanation:
+          "Se menciona el resultado, pero no se desarrolla la relación entre aceleración gravitatoria y velocidad tangencial.",
+      },
+    ]);
 
     expect(gate.passed).toBe(false);
 
     expect(
       gate.defects.some(
-        (defect) =>
-          defect.severity === "critica" ||
-          defect.severity === "relevante",
+        (defect) => defect.severity === "critica" || defect.severity === "relevante",
       ),
     ).toBe(true);
   });
 
   it("detecta insuficiencia explicativa frente a una respuesta progresiva", async () => {
-    const superficialGate =
-      await evaluateExplanation(
-        orbitalPlan,
-        superficial,
-        async () => [
-          {
-            requirementId: "orbita",
-            verdict: "incumplido",
-            evidence:
-              "La Tierra atrae a los satélites y permite que permanezcan en órbita.",
-            explanation:
-              "No se explica cómo se produce la trayectoria orbital.",
-          },
-        ],
-      );
+    const superficialGate = await evaluateExplanation(orbitalPlan, superficial, async () => [
+      {
+        requirementId: "orbita",
+        verdict: "incumplido",
+        evidence: "La Tierra atrae a los satélites y permite que permanezcan en órbita.",
+        explanation: "No se explica cómo se produce la trayectoria orbital.",
+      },
+    ]);
 
-    const progresivaGate =
-      await evaluateExplanation(
-        orbitalPlan,
-        progresiva,
-        async () => [
-          {
-            requirementId: "orbita",
-            verdict: "cumplido",
-            evidence:
-              "La gravedad acelera al satélite hacia la Tierra.",
-            explanation:
-              "El desarrollo posterior conecta aceleración, velocidad tangencial y caída libre orbital.",
-          },
-        ],
-      );
+    const progresivaGate = await evaluateExplanation(orbitalPlan, progresiva, async () => [
+      {
+        requirementId: "orbita",
+        verdict: "cumplido",
+        evidence: "La gravedad acelera al satélite hacia la Tierra.",
+        explanation:
+          "El desarrollo posterior conecta aceleración, velocidad tangencial y caída libre orbital.",
+      },
+    ]);
 
     expect(superficialGate.passed).toBe(false);
     expect(progresivaGate.passed).toBe(true);
   });
 
   it("valida requisitos semánticos obligatorios", () => {
-    const aprobado = validateSemanticAssessment(
-      orbitalPlan,
-      [
-        {
-          requirementId: "orbita",
-          fulfilled: true,
-          evidence:
-            "El satélite cae mientras avanza lateralmente.",
-          explanation:
-            "Se desarrolla el mecanismo orbital.",
-        },
-      ],
-    );
+    const aprobado = validateSemanticAssessment(orbitalPlan, [
+      {
+        requirementId: "orbita",
+        fulfilled: true,
+        evidence: "El satélite cae mientras avanza lateralmente.",
+        explanation: "Se desarrolla el mecanismo orbital.",
+      },
+    ]);
 
-    const rechazado = validateSemanticAssessment(
-      orbitalPlan,
-      [
-        {
-          requirementId: "orbita",
-          fulfilled: false,
-          evidence: "",
-          explanation:
-            "No se explica el mecanismo.",
-        },
-      ],
-    );
+    const rechazado = validateSemanticAssessment(orbitalPlan, [
+      {
+        requirementId: "orbita",
+        fulfilled: false,
+        evidence: "",
+        explanation: "No se explica el mecanismo.",
+      },
+    ]);
 
     expect(aprobado.passed).toBe(true);
     expect(rechazado.passed).toBe(false);
   });
 
   it("no acepta una evaluación sin evidencia", () => {
-    const gate = validateSemanticAssessment(
-      orbitalPlan,
-      [
-        {
-          requirementId: "orbita",
-          fulfilled: true,
-          evidence: "",
-          explanation: "",
-        },
-      ],
-    );
+    const gate = validateSemanticAssessment(orbitalPlan, [
+      {
+        requirementId: "orbita",
+        fulfilled: true,
+        evidence: "",
+        explanation: "",
+      },
+    ]);
 
     expect(gate.passed).toBe(false);
   });
@@ -331,8 +267,7 @@ describe("APRENDE mandatory output protocol", () => {
         {
           nombre: "Explicación",
           tipo: "texto",
-          contenido:
-            "La gravedad atrae al satélite.",
+          contenido: "La gravedad atrae al satélite.",
         },
       ],
     };
@@ -343,10 +278,8 @@ describe("APRENDE mandatory output protocol", () => {
         {
           requirementId: "orbita",
           fulfilled: true,
-          evidence:
-            "El satélite cae mientras avanza lateralmente.",
-          explanation:
-            "Se desarrolla el mecanismo orbital.",
+          evidence: "El satélite cae mientras avanza lateralmente.",
+          explanation: "Se desarrolla el mecanismo orbital.",
         },
       ],
       result,
@@ -356,35 +289,24 @@ describe("APRENDE mandatory output protocol", () => {
   });
 
   it("distingue evaluaciones semánticas aprobadas y rechazadas", () => {
-    const insuficiente =
-      validateSemanticAssessment(
-        orbitalPlan,
-        [
-          {
-            requirementId: "orbita",
-            fulfilled: false,
-            evidence:
-              "La gravedad mantiene satélites en órbita.",
-            explanation:
-              "Menciona el resultado, pero no desarrolla el mecanismo.",
-          },
-        ],
-      );
+    const insuficiente = validateSemanticAssessment(orbitalPlan, [
+      {
+        requirementId: "orbita",
+        fulfilled: false,
+        evidence: "La gravedad mantiene satélites en órbita.",
+        explanation: "Menciona el resultado, pero no desarrolla el mecanismo.",
+      },
+    ]);
 
-    const suficiente =
-      validateSemanticAssessment(
-        orbitalPlan,
-        [
-          {
-            requirementId: "orbita",
-            fulfilled: true,
-            evidence:
-              "La gravedad acelera el satélite hacia la Tierra mientras su velocidad tangencial lo desplaza lateralmente.",
-            explanation:
-              "Relaciona aceleración gravitatoria y movimiento tangencial.",
-          },
-        ],
-      );
+    const suficiente = validateSemanticAssessment(orbitalPlan, [
+      {
+        requirementId: "orbita",
+        fulfilled: true,
+        evidence:
+          "La gravedad acelera el satélite hacia la Tierra mientras su velocidad tangencial lo desplaza lateralmente.",
+        explanation: "Relaciona aceleración gravitatoria y movimiento tangencial.",
+      },
+    ]);
 
     expect(insuficiente.passed).toBe(false);
     expect(suficiente.passed).toBe(true);
@@ -397,26 +319,19 @@ describe("APRENDE mandatory output protocol", () => {
         {
           nombre: "Explicación",
           tipo: "texto",
-          contenido:
-            "La gravedad mantiene satélites en órbita.",
+          contenido: "La gravedad mantiene satélites en órbita.",
         },
       ],
     };
 
-    const gate = await evaluateExplanation(
-      orbitalPlan,
-      result,
-      async () => [
-        {
-          requirementId: "orbita",
-          verdict: "incumplido",
-          evidence:
-            "La gravedad mantiene satélites en órbita.",
-          explanation:
-            "La evidencia aparece en el texto, pero no desarrolla el mecanismo.",
-        },
-      ],
-    );
+    const gate = await evaluateExplanation(orbitalPlan, result, async () => [
+      {
+        requirementId: "orbita",
+        verdict: "incumplido",
+        evidence: "La gravedad mantiene satélites en órbita.",
+        explanation: "La evidencia aparece en el texto, pero no desarrolla el mecanismo.",
+      },
+    ]);
 
     expect(gate.passed).toBe(false);
   });
@@ -428,26 +343,19 @@ describe("APRENDE mandatory output protocol", () => {
         {
           nombre: "Explicación",
           tipo: "texto",
-          contenido:
-            "La gravedad mantiene los satélites en órbita.",
+          contenido: "La gravedad mantiene los satélites en órbita.",
         },
       ],
     };
 
-    const gate = await evaluateExplanation(
-      orbitalPlan,
-      result,
-      async () => [
-        {
-          requirementId: "orbita",
-          verdict: "incumplido",
-          evidence:
-            "La gravedad mantiene los satélites en órbita.",
-          explanation:
-            "Describe el resultado, pero no desarrolla el mecanismo.",
-        },
-      ],
-    );
+    const gate = await evaluateExplanation(orbitalPlan, result, async () => [
+      {
+        requirementId: "orbita",
+        verdict: "incumplido",
+        evidence: "La gravedad mantiene los satélites en órbita.",
+        explanation: "Describe el resultado, pero no desarrolla el mecanismo.",
+      },
+    ]);
 
     expect(gate.passed).toBe(false);
   });
