@@ -1,19 +1,19 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+﻿import { afterEach, describe, expect, it, vi } from "vitest";
 import { reconstructSource } from "@/lib/reconstruct.server";
 
-const originalKey = process.env.OPENROUTER_API_KEY;
+const originalKey = process.env["OPENROUTER_API_KEY"];
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  if (originalKey === undefined) delete process.env.OPENROUTER_API_KEY;
-  else process.env.OPENROUTER_API_KEY = originalKey;
+  if (originalKey === undefined) delete process.env["OPENROUTER_API_KEY"];
+  else process.env["OPENROUTER_API_KEY"] = originalKey;
 });
 
 describe("reconstruction shared deadline (mock transport)", () => {
   it("does not start generation after ARC consumes the global 180 seconds", async () => {
     let clock = 1_000;
     vi.spyOn(Date, "now").mockImplementation(() => clock);
-    process.env.OPENROUTER_API_KEY = "test-only-not-a-real-key";
+    process.env["OPENROUTER_API_KEY"] = "test-only-not-a-real-key";
     const plan = JSON.stringify({ objetivo: "Comprender", requisitos: [
       { id: "R1", descripcion: "Fundamento", tipo: "fundamento", obligatorio: true },
     ] });
@@ -35,3 +35,4 @@ describe("reconstruction shared deadline (mock transport)", () => {
     });
   });
 });
+
