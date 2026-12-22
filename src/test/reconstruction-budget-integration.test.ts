@@ -14,9 +14,10 @@ describe("reconstruction shared deadline (mock transport)", () => {
     let clock = 1_000;
     vi.spyOn(Date, "now").mockImplementation(() => clock);
     process.env["OPENROUTER_API_KEY"] = "test-only-not-a-real-key";
-    const plan = JSON.stringify({ objetivo: "Comprender", requisitos: [
-      { id: "R1", descripcion: "Fundamento", tipo: "fundamento", obligatorio: true },
-    ] });
+    const plan = JSON.stringify({
+      objetivo: "Comprender",
+      requisitos: [{ id: "R1", descripcion: "Fundamento", tipo: "fundamento", obligatorio: true }],
+    });
     const event = "data: " + JSON.stringify({ choices: [{ delta: { content: plan } }] }) + "\n\n";
     const transport = vi.fn(async () => {
       clock = 181_001;
@@ -31,8 +32,9 @@ describe("reconstruction shared deadline (mock transport)", () => {
     if (!result.ok) expect(result.error).toMatch(/180 segundos/);
     expect(transport).toHaveBeenCalledTimes(1);
     expect(console.info).toHaveBeenCalledWith("APRENDE_STAGE", {
-      stage: "arc", outcome: "ok", elapsedMs: 180_001,
+      stage: "arc",
+      outcome: "ok",
+      elapsedMs: 180_001,
     });
   });
 });
-

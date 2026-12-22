@@ -4,7 +4,11 @@ import { checkPublicUrl } from "./reconstruct.shared";
 export type VerifiedPublicTransport = (url: URL, init: RequestInit) => Promise<Response>;
 const MAX_REDIRECTS = 5;
 
-export async function requestPublicPage(rawUrl: string, transport?: VerifiedPublicTransport, signal?: AbortSignal): Promise<Response> {
+export async function requestPublicPage(
+  rawUrl: string,
+  transport?: VerifiedPublicTransport,
+  signal?: AbortSignal,
+): Promise<Response> {
   if (!transport) throw new Error("No hay transporte de salida con verificación de IP configurado");
   let next = rawUrl;
   const visited = new Set<string>();

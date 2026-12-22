@@ -3,9 +3,7 @@ import { checkPublicUrl } from "@/lib/reconstruct.shared";
 
 describe("checkPublicUrl", () => {
   it("accepts public web pages and adds https when missing", () => {
-    const check = checkPublicUrl(
-      "es.wikipedia.org/wiki/Fotosíntesis",
-    );
+    const check = checkPublicUrl("es.wikipedia.org/wiki/Fotosíntesis");
 
     expect(check.ok).toBe(true);
 
@@ -13,9 +11,7 @@ describe("checkPublicUrl", () => {
       expect(check.url.protocol).toBe("https:");
     }
 
-    expect(
-      checkPublicUrl("http://example.com/a").ok,
-    ).toBe(true);
+    expect(checkPublicUrl("http://example.com/a").ok).toBe(true);
   });
 
   it.each([
@@ -37,9 +33,7 @@ describe("checkPublicUrl", () => {
   });
 
   it("documents the DNS rebinding limitation", () => {
-    const check = checkPublicUrl(
-      "https://public-looking.example/resource",
-    );
+    const check = checkPublicUrl("https://public-looking.example/resource");
 
     expect(check.ok).toBe(true);
 

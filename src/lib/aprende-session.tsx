@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import type { Reconstruction } from "@/lib/reconstruct.shared";
 import { buildReconstructionPdf } from "@/lib/reconstruction-pdf";
@@ -16,10 +10,7 @@ export type Outcome = {
   truncated: boolean;
 };
 
-type PdfFile =
-  | { status: "preparing" }
-  | { status: "ready"; blob: Blob }
-  | { status: "failed" };
+type PdfFile = { status: "preparing" } | { status: "ready"; blob: Blob } | { status: "failed" };
 
 function useSessionState() {
   const [mode, setMode] = useState<Mode>("buscar");
@@ -63,22 +54,12 @@ function useSessionState() {
   };
 }
 
-const SessionContext = createContext<
-  ReturnType<typeof useSessionState> | null
->(null);
+const SessionContext = createContext<ReturnType<typeof useSessionState> | null>(null);
 
-export function AprendeSessionProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export function AprendeSessionProvider({ children }: { children: ReactNode }) {
   const session = useSessionState();
 
-  return (
-    <SessionContext.Provider value={session}>
-      {children}
-    </SessionContext.Provider>
-  );
+  return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
 }
 
 export function useAprendeSession() {

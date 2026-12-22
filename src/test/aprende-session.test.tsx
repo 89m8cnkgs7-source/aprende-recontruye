@@ -2,10 +2,7 @@
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  AprendeSessionProvider,
-  useAprendeSession,
-} from "@/lib/aprende-session";
+import { AprendeSessionProvider, useAprendeSession } from "@/lib/aprende-session";
 
 vi.mock("@/lib/reconstruction-pdf", () => ({
   buildReconstructionPdf: vi.fn(),
@@ -42,9 +39,7 @@ function Harness() {
 
   return (
     <AprendeSessionProvider>
-      <button onClick={() => setReading(!reading)}>
-        {reading ? "ATRÁS" : "Abrir lectura"}
-      </button>
+      <button onClick={() => setReading(!reading)}>{reading ? "ATRÁS" : "Abrir lectura"}</button>
       {reading ? <p>Lectura</p> : <Entrada />}
     </AprendeSessionProvider>
   );
@@ -58,9 +53,7 @@ describe("Input preserved when returning from reading", () => {
     });
     fireEvent.click(screen.getByText("Abrir lectura"));
     fireEvent.click(screen.getByText("ATRÁS"));
-    expect(screen.getByLabelText("Tema")).toHaveValue(
-      "Cómo funciona la fotosíntesis",
-    );
+    expect(screen.getByLabelText("Tema")).toHaveValue("Cómo funciona la fotosíntesis");
   });
 
   it("keeps pasted text", () => {
@@ -70,9 +63,7 @@ describe("Input preserved when returning from reading", () => {
     });
     fireEvent.click(screen.getByText("Abrir lectura"));
     fireEvent.click(screen.getByText("ATRÁS"));
-    expect(screen.getByLabelText("Texto")).toHaveValue(
-      "Mi texto original",
-    );
+    expect(screen.getByLabelText("Texto")).toHaveValue("Mi texto original");
   });
 
   it("starts in search mode", () => {

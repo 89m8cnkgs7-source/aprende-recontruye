@@ -10,7 +10,11 @@ const https = "https:" + "/" + "/";
 describe("requestPublicPage", () => {
   it("rejects private literals without calling transport", async () => {
     const transport = vi.fn(async () => new Response("ok"));
-    for (const url of [http + loopback + "/admin", http + metadata + "/latest/meta-data", "file:" + "///etc/passwd"]) {
+    for (const url of [
+      http + loopback + "/admin",
+      http + metadata + "/latest/meta-data",
+      "file:" + "///etc/passwd",
+    ]) {
       await expect(requestPublicPage(url, transport)).rejects.toThrow();
     }
     expect(transport).not.toHaveBeenCalled();
@@ -28,13 +32,23 @@ describe("requestPublicPage", () => {
     expect(init.redirect).toBe("manual");
   });
   it("blocks redirects to private addresses before another connection", async () => {
-    const transport = vi.fn(async () => new Response(null, { status: 302, headers: { location: http + metadata + "/latest/meta-data" } }));
+    const transport = vi.fn(
+      async () =>
+        new Response(null, {
+          status: 302,
+          headers: { location: http + metadata + "/latest/meta-data" },
+        }),
+    );
     await expect(requestPublicPage(https + publicHost, transport)).rejects.toThrow(/URL pública/);
     expect(transport).toHaveBeenCalledTimes(1);
   });
   it("detects redirect loops", async () => {
-    const transport = vi.fn(async () => new Response(null, { status: 302, headers: { location: "/next" } }));
-    await expect(requestPublicPage(https + publicHost + "/start", transport)).rejects.toThrow(/Bucle/);
+    const transport = vi.fn(
+      async () => new Response(null, { status: 302, headers: { location: "/next" } }),
+    );
+    await expect(requestPublicPage(https + publicHost + "/start", transport)).rejects.toThrow(
+      /Bucle/,
+    );
     expect(transport).toHaveBeenCalledTimes(2);
   });
 });
