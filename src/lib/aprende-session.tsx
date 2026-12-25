@@ -14,6 +14,8 @@ type PdfFile = { status: "preparing" } | { status: "ready"; blob: Blob } | { sta
 
 function useSessionState() {
   const [mode, setMode] = useState<Mode>("buscar");
+  const [visit, setVisit] = useState(0);
+  const [pendingSearch, setPendingSearch] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [text, setText] = useState("");
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -42,6 +44,10 @@ function useSessionState() {
   }, [outcome]);
 
   return {
+    visit,
+    setVisit,
+    pendingSearch,
+    setPendingSearch,
     mode,
     setMode,
     query,

@@ -1,7 +1,6 @@
 # Roadmap
 
-- [x] Añadir BUSCAR antes de ENLACE, TEXTO y PDF con el mismo motor.
-- [x] Comprobar una consulta real de BUSCAR y conservarla al volver.
-
-- [ ] Separar entrada y lectura; conservar el contenido al volver y colocar COPIAR y PDF junto al título, sin barra.
-- [ ] Comprobar navegación, copia, descarga y disposición móvil y escritorio.
+- [ ] Aplicar APRENDE Kids a las dos pantallas según la referencia.
+- [ ] Hacer que las tres tarjetas cambien al entrar y busquen automáticamente.
+- [ ] Añadir sugerencias relacionadas en lectura que inicien otra búsqueda.
+- [ ] Comprobar tarjetas, navegación, TEXTO, copia, PDF y diseño en teléfono y escritorio.

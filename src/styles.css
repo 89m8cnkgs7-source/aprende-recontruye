@@ -72,12 +72,12 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-subtle-foreground: var(--subtle-foreground);
   --color-faint-foreground: var(--faint-foreground);
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
   /* APRENDE is dark-only: near-black surfaces, off-white ink, no accent hue. */
-  color-scheme: dark;
+  color-scheme: light;
   --radius: 0.625rem;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.97 0 0);
@@ -136,4 +136,461 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
   }
+}
+
+/* APRENDE Kids: shared palette and illustrated world. */
+:root {
+  --background: oklch(0.37 0.14 255);
+  --foreground: oklch(0.25 0.09 260);
+  --card: oklch(0.99 0.006 270);
+  --card-foreground: var(--foreground);
+  --primary: oklch(0.89 0.17 95);
+  --primary-foreground: oklch(0.29 0.13 255);
+  --subtle-foreground: oklch(0.35 0.055 265);
+  --muted-foreground: oklch(0.55 0.055 265);
+  --border: oklch(0.86 0.04 270);
+  --ring: oklch(0.8 0.14 95);
+  --kids-ink: oklch(0.99 0.004 240);
+  --kids-sky: oklch(0.57 0.17 250);
+  --kids-teal: oklch(0.64 0.1 185);
+  --kids-green: oklch(0.65 0.16 135);
+  --kids-lilac: oklch(0.91 0.05 295);
+  --kids-red: oklch(0.7 0.2 25);
+  --kids-cyan: oklch(0.8 0.15 195);
+  --kids-shadow:
+    0 5px 0 color-mix(in oklab, var(--foreground) 18%, transparent),
+    0 8px 20px color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
+}
+.kids-home {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  color: var(--kids-ink);
+  background: var(--kids-teal);
+  overflow: hidden;
+}
+.kids-world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  z-index: -2;
+}
+.kids-home::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(
+    transparent,
+    color-mix(in oklab, var(--kids-teal) 70%, transparent) 50%,
+    color-mix(in oklab, var(--kids-green) 40%, transparent)
+  );
+  z-index: -1;
+}
+.kids-home-content {
+  max-width: 510px;
+  margin: auto;
+  padding: 22px 20px 26px;
+}
+.kids-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--kids-ink);
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: -0.6px;
+}
+.kids-brand > span:first-child {
+  font-size: 29px;
+}
+.kids-word {
+  display: inline-flex;
+}
+.kids-word i {
+  font-style: normal;
+}
+.kids-word i:nth-child(1) {
+  color: var(--kids-red);
+}
+.kids-word i:nth-child(2) {
+  color: var(--primary);
+}
+.kids-word i:nth-child(3) {
+  color: var(--kids-green);
+}
+.kids-word i:nth-child(4) {
+  color: var(--kids-cyan);
+}
+.kids-welcome {
+  height: 205px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding-top: 23px;
+}
+.kids-welcome p {
+  margin: 0;
+  padding: 17px 16px;
+  width: 160px;
+  border-radius: 50% 50% 50% 12%;
+  background: linear-gradient(var(--card), var(--kids-lilac));
+  color: var(--foreground);
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+  box-shadow: var(--kids-shadow);
+}
+.kids-headline {
+  font-size: 31px;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 0 2px 7px var(--background);
+  letter-spacing: -0.6px;
+}
+.kids-headline em {
+  font-style: normal;
+  color: var(--primary);
+}
+.kids-headline > span {
+  font-size: 20px;
+}
+.kids-description {
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+  margin-top: 12px;
+  text-shadow: 0 1px 4px var(--background);
+}
+.kids-form {
+  margin-top: 12px;
+}
+.kids-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+.kids-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--background) 20%, transparent);
+}
+.kids-tabs button[aria-selected="true"] {
+  background: var(--card);
+  color: var(--foreground);
+}
+.kids-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 30px;
+  background: var(--card);
+  color: var(--primary-foreground);
+  padding: 14px 17px;
+  box-shadow: var(--kids-shadow);
+}
+.kids-input input {
+  min-width: 0;
+  width: 100%;
+  background: transparent;
+  font-weight: 800;
+  font-size: 15px;
+  outline: none;
+}
+.kids-input input::placeholder {
+  color: var(--muted-foreground);
+}
+.kids-textarea {
+  width: 100%;
+  max-height: 180px;
+  min-height: 80px;
+  padding: 15px;
+  background: var(--card);
+  color: var(--foreground);
+  border-radius: 22px;
+  font-size: 15px;
+}
+.kids-understand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 85%;
+  margin: 13px auto 0;
+  padding: 12px;
+  min-height: 50px;
+  border-radius: 32px;
+  border: 2px solid color-mix(in oklab, var(--primary) 60%, var(--card));
+  background: linear-gradient(
+    170deg,
+    var(--primary),
+    color-mix(in oklab, var(--primary) 90%, var(--kids-red))
+  );
+  color: var(--primary-foreground);
+  font-size: 21px;
+  font-weight: 900;
+  box-shadow: var(--kids-shadow);
+}
+.kids-understand:hover {
+  transform: translateY(-2px);
+}
+.kids-explore-label {
+  text-align: center;
+  margin: 16px 0 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.kids-examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.kids-examples button {
+  background: linear-gradient(var(--card), color-mix(in oklab, var(--kids-cyan) 20%, var(--card)));
+  border: 1px solid var(--card);
+  border-radius: 26px;
+  color: var(--foreground);
+  min-height: 99px;
+  padding: 7px;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.12;
+  box-shadow: var(--kids-shadow);
+}
+.kids-examples button > span {
+  display: block;
+  font-size: 33px;
+  margin-bottom: 5px;
+}
+.kids-loading {
+  margin-top: 15px;
+  font-weight: 700;
+  font-size: 13px;
+  text-align: center;
+}
+.kids-error {
+  color: var(--destructive);
+  background: var(--card);
+  padding: 10px;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+.kids-reading {
+  background: radial-gradient(ellipse at 50% 12%, var(--kids-sky), var(--background) 60%);
+}
+.kids-reading-header {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.kids-reading a {
+  color: var(--kids-ink);
+  font-weight: 800;
+}
+.kids-result-heading {
+  color: var(--kids-ink);
+}
+.kids-result-heading h1 {
+  color: var(--kids-ink);
+  font-weight: 900;
+}
+.kids-result-heading button {
+  color: var(--kids-ink);
+  border-color: color-mix(in oklab, var(--kids-ink) 55%, transparent);
+  font-weight: 800;
+}
+.kids-reading-card {
+  padding: 20px;
+  background: var(--card);
+  border-radius: 30px;
+  box-shadow: var(--kids-shadow);
+}
+.kids-reading-card > div:first-child .kids-section-title {
+  border: 0;
+  padding-top: 0;
+}
+.kids-reading-card pre {
+  background: var(--kids-lilac);
+  color: var(--foreground);
+}
+.kids-reading-card p {
+  color: var(--foreground);
+  line-height: 1.5;
+}
+.kids-section-title {
+  font-weight: 900;
+}
+.kids-highlight {
+  border-radius: 7px;
+  background: var(--kids-lilac);
+  padding: 0 3px;
+}
+.kids-next-adventure {
+  display: grid;
+  grid-template-columns: 85px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  background: var(--card);
+  border-radius: 25px;
+  margin-top: 17px;
+  padding: 10px;
+  box-shadow: var(--kids-shadow);
+}
+.kids-next-adventure img {
+  width: 85px;
+  height: 105px;
+  object-fit: cover;
+  object-position: left top;
+  border-radius: 18px;
+}
+.kids-next-adventure button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  text-align: left;
+  background: var(--kids-lilac);
+  border-radius: 22px;
+  padding: 13px;
+  font-size: 13px;
+  line-height: 1.3;
+  min-width: 0;
+}
+.kids-next-adventure strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 15px;
+  font-weight: 900;
+}
+.kids-next-adventure svg {
+  flex-shrink: 0;
+}
+.kids-related {
+  margin-top: 21px;
+  color: var(--kids-ink);
+}
+.kids-related h2 {
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+.kids-related > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.kids-related button {
+  padding: 10px 7px;
+  background: var(--card);
+  border-radius: 20px;
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: var(--kids-shadow);
+}
+.kids-related button > span {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 5px;
+}
+@media (min-width: 700px) {
+  .kids-home {
+    max-width: 700px;
+    margin: auto;
+    min-height: 100svh;
+  }
+  .kids-home-content {
+    padding-top: 30px;
+  }
+  .kids-welcome {
+    height: 310px;
+    padding-top: 45px;
+  }
+  .kids-welcome p {
+    width: 205px;
+    padding: 26px;
+    font-size: 24px;
+  }
+  .kids-headline {
+    font-size: 42px;
+  }
+  .kids-description {
+    font-size: 18px;
+  }
+  .kids-examples button {
+    font-size: 15px;
+    min-height: 120px;
+  }
+}
+/* Keep the illustrated character clear of the logo and the examples within reach. */
+.kids-world {
+  top: 60px;
+  height: 620px;
+  object-fit: fill;
+}
+.kids-welcome {
+  height: 180px;
+}
+.kids-home-content {
+  padding-bottom: 20px;
+}
+.kids-examples button {
+  min-height: 94px;
+}
+@media (min-width: 700px) {
+  .kids-world {
+    height: 950px;
+    top: 65px;
+  }
+  .kids-home {
+    min-height: 1000px;
+  }
+  .kids-welcome {
+    height: 310px;
+  }
+}
+.kids-reading-card {
+  counter-reset: kids-step;
+}
+.kids-section-title {
+  counter-increment: kids-step;
+}
+.kids-section-title::before {
+  content: counter(kids-step);
+  display: inline-grid;
+  place-items: center;
+  min-width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--kids-ink);
+  font-size: 14px;
+  margin-right: 8px;
+}
+.kids-reading .kids-article > p {
+  color: var(--kids-ink);
 }

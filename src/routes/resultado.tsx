@@ -1,8 +1,10 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { useAprendeSession } from "@/lib/aprende-session";
+import explorer from "@/assets/kids-explorer.asset.json";
+import { relatedTopics } from "@/lib/kids-topics";
 import { deliverFile } from "@/lib/download";
 import { pdfFileName } from "@/lib/reconstruction-pdf";
 
@@ -57,7 +59,7 @@ function renderEmphasis(text: string, emphasis: Emphasis[] | undefined) {
           ? "font-semibold"
           : "font-medium";
     parts.push(
-      <strong key={`${match.start}-${match.end}`} className={weight}>
+      <strong key={`${match.start}-${match.end}`} className={`kids-highlight ${weight}`}>
         {text.slice(match.start, match.end)}
       </strong>,
     );
@@ -68,7 +70,14 @@ function renderEmphasis(text: string, emphasis: Emphasis[] | undefined) {
 }
 
 function Resultado() {
-  const { outcome, pdfFile } = useAprendeSession();
+  const { outcome, pdfFile, setPendingSearch, setQuery, setMode } = useAprendeSession();
+  const navigate = Route.useNavigate();
+  function explore(question: string) {
+    setMode("buscar");
+    setQuery(question);
+    setPendingSearch(question);
+    void navigate({ to: "/" });
+  }
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -101,8 +110,19 @@ function Resultado() {
   }
 
   return (
-    <main className="min-h-screen bg-background">
-      <div className="mx-auto w-full max-w-xl px-6 pb-20 pt-6">
+    <main className="kids-reading min-h-screen">
+      <div className="mx-auto w-full max-w-[800px] px-4 pb-12 pt-6">
+        <header className="kids-reading-header">
+          <span className="kids-brand">
+            📖 APRENDE{" "}
+            <span className="kids-word">
+              <i>K</i>
+              <i>i</i>
+              <i>d</i>
+              <i>s</i>
+            </span>
+          </span>
+        </header>
         <Link
           to="/"
           className="inline-flex min-h-9 items-center gap-2 text-xs tracking-[0.15em] text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -110,8 +130,8 @@ function Resultado() {
           <ArrowLeft className="size-4" aria-hidden="true" />
           ATRÁS
         </Link>
-        <article aria-label="Reconstrucción" className="mt-5">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+        <article aria-label="Reconstrucción" className="kids-article mt-5">
+          <div className="kids-result-heading grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
             <h1 className="min-w-0 break-words text-[28px] font-semibold leading-[34px] text-foreground sm:text-[32px] sm:leading-[38px]">
               {outcome.result.titulo}
             </h1>
@@ -151,7 +171,7 @@ function Resultado() {
               El contenido era muy largo: se reconstruyó solo la primera parte.
             </p>
           )}
-          <div className="mt-5">
+          <div className="kids-reading-card mt-5">
             {outcome.result.bloques.map((bloque, index) => (
               <div
                 key={`${index}-${bloque.nombre}`}
@@ -170,7 +190,7 @@ function Resultado() {
                 {bloque.nombre.trim() === "" ? (
                   <div className="border-t border-border" />
                 ) : (
-                  <h2 className="border-t border-border pt-3 text-[18px] font-semibold leading-[24px] text-foreground sm:text-[21px] sm:leading-[27px]">
+                  <h2 className="kids-section-title border-t border-border pt-3 text-[18px] font-semibold leading-[24px] text-foreground sm:text-[21px] sm:leading-[27px]">
                     {bloque.nombre}
                   </h2>
                 )}
@@ -196,6 +216,35 @@ function Resultado() {
               </div>
             ))}
           </div>
+          <div className="kids-next-adventure">
+            <img
+              src={explorer.url}
+              alt="Tu compañero explorador"
+              width={1024}
+              height={1536}
+              loading="lazy"
+            />
+            <button
+              type="button"
+              onClick={() => explore(relatedTopics(outcome.result)[0] ?? outcome.result.titulo)}
+            >
+              <span>
+                ¿Seguimos explorando?<strong>{relatedTopics(outcome.result)[0]}</strong>
+              </span>
+              <ChevronRight aria-hidden="true" />
+            </button>
+          </div>
+          <section className="kids-related" aria-label="También puedes explorar">
+            <h2>También puedes explorar:</h2>
+            <div>
+              {relatedTopics(outcome.result).map((question, i) => (
+                <button type="button" key={question} onClick={() => explore(question)}>
+                  <span aria-hidden="true">{["☁️", "☀️", "🌱"][i]}</span>
+                  {question}
+                </button>
+              ))}
+            </div>
+          </section>
         </article>
       </div>
     </main>

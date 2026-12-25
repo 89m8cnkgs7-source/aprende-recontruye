@@ -5,19 +5,20 @@ import { AlignLeft, Search } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAprendeSession, type Mode } from "@/lib/aprende-session";
 import { reconstruct } from "@/lib/reconstruct.functions";
-import { cn } from "@/lib/utils";
+import explorer from "@/assets/kids-explorer.asset.json";
+import { exampleTopics } from "@/lib/kids-topics";
 
-const TAGLINE = "Comprende cómo funciona realmente cualquier tema.";
+const TAGLINE = "Explora, pregunta y comprende";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: `APRENDE — ${TAGLINE}` },
+      { title: `APRENDE Kids — ${TAGLINE}` },
       {
         name: "description",
         content:
           "APRENDE reconstruye explicaciones para facilitar su comprensión. Escribe un tema o pega un texto.",
       },
-      { property: "og:title", content: "APRENDE" },
+      { property: "og:title", content: "APRENDE Kids" },
       { property: "og:description", content: TAGLINE },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -29,15 +30,21 @@ const MODES = [
   { id: "buscar", label: "BUSCAR", Icon: Search },
   { id: "texto", label: "TEXTO", Icon: AlignLeft },
 ] as const;
-const BOX =
-  "w-full rounded-2xl border border-border bg-card text-sm text-foreground transition-colors focus-within:border-ring";
-const CHIP =
-  "inline-flex h-11 items-center justify-center gap-1 rounded-full border px-2 text-[10px] font-semibold tracking-[0.03em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:gap-2 sm:px-4 sm:text-xs";
-const CHIP_IDLE =
-  "border-border bg-card text-subtle-foreground hover:border-ring hover:text-foreground";
 
 function Index() {
-  const { mode, setMode, query, setQuery, text, setText, setOutcome } = useAprendeSession();
+  const {
+    mode,
+    setMode,
+    query,
+    setQuery,
+    text,
+    setText,
+    setOutcome,
+    visit,
+    setVisit,
+    pendingSearch,
+    setPendingSearch,
+  } = useAprendeSession();
   const [error, setError] = useState<string | null>(null);
   const navigate = Route.useNavigate();
   const textRef = useRef<HTMLTextAreaElement>(null);
@@ -74,111 +81,136 @@ function Index() {
     if (!text.trim()) return setError("Pega primero un texto.");
     return mutation.mutate({ data: { kind: "text", text: text.trim().slice(0, 200_000) } });
   }
+  const autoSearch = useRef(false);
+  useEffect(() => {
+    setVisit((v) => v + 1);
+  }, [setVisit]);
+  useEffect(() => {
+    if (!pendingSearch || autoSearch.current) return;
+    autoSearch.current = true;
+    setPendingSearch(null);
+    searchTopic(pendingSearch);
+  }, [pendingSearch]);
+  function searchTopic(topic: string) {
+    if (mutation.isPending) return;
+    setMode("buscar");
+    setQuery(topic);
+    setError(null);
+    mutation.mutate({ data: { kind: "search", query: topic } });
+  }
   return (
-    <main className="aprende-entry min-h-screen bg-background">
-      <div className="mx-auto w-full max-w-[800px] px-5 pb-12 pt-7 sm:px-8 sm:pt-8">
-        <p className="text-sm font-bold text-foreground">Buscador APRENDE</p>
-        <h1 className="mt-16 text-[30px] font-bold leading-[1.12] tracking-[-0.035em] text-foreground sm:mt-24 sm:text-[38px]">
-          {TAGLINE}
+    <main className="kids-home">
+      <img
+        src={explorer.url}
+        alt=""
+        width={1024}
+        height={1536}
+        fetchPriority="high"
+        className="kids-world"
+      />
+      <div className="kids-home-content">
+        <header className="kids-brand">
+          <span aria-hidden="true">📖</span> APRENDE{" "}
+          <span className="kids-word">
+            <i>K</i>
+            <i>i</i>
+            <i>d</i>
+            <i>s</i>
+          </span>
+        </header>
+        <div className="kids-welcome">
+          <p>
+            ¡Hola!
+            <br />
+            ¿Qué quieres
+            <br />
+            comprender
+            <br />
+            hoy?
+          </p>
+        </div>
+        <h1 className="kids-headline">
+          Explora, pregunta
+          <br />y <em>comprende</em>
+          <span aria-hidden="true"> ✨</span>
         </h1>
-        <p className="mt-5 max-w-[680px] text-[15px] font-medium leading-[1.55] text-subtle-foreground sm:text-base">
-          Busca un concepto o pega un texto. APRENDE reconstruirá el conocimiento para que lo
-          entiendas de verdad.
+        <p className="kids-description">
+          Descubre cómo funcionan las cosas,
+          <br />
+          por qué suceden y cómo se relacionan.
         </p>
-        <form onSubmit={onSubmit} noValidate className="mt-8 sm:mt-10">
-          <div
-            role="tablist"
-            aria-label="Tipo de contenido"
-            className="flex flex-wrap gap-1.5 sm:gap-2"
-          >
+        <form onSubmit={onSubmit} noValidate className="kids-form">
+          <div role="tablist" aria-label="Tipo de contenido" className="kids-tabs">
             {MODES.map(({ id, label, Icon }) => (
               <button
                 key={id}
                 type="button"
                 role="tab"
-                id={`tab-${id}`}
                 aria-selected={mode === id}
-                aria-controls="panel-contenido"
                 onClick={() => selectMode(id)}
-                className={cn(
-                  CHIP,
-                  mode === id
-                    ? "border-primary bg-card text-foreground ring-1 ring-primary"
-                    : CHIP_IDLE,
-                )}
+                disabled={mutation.isPending}
               >
-                <Icon className="size-3.5 shrink-0 sm:size-4" aria-hidden="true" />
-                {label}
+                <Icon size={14} aria-hidden="true" />
+                {label === "BUSCAR" ? "Pregunta" : "Pegar texto"}
               </button>
             ))}
           </div>
-          <div
-            id="panel-contenido"
-            role="tabpanel"
-            aria-labelledby={`tab-${mode}`}
-            className="mt-3"
-          >
-            {mode === "buscar" ? (
-              <label
-                className={cn(BOX, "flex min-h-[116px] cursor-text items-start gap-3 p-5 sm:p-6")}
-              >
-                <Search
-                  className="mt-1 size-5 shrink-0 text-subtle-foreground"
-                  aria-hidden="true"
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base font-semibold">¿Qué quieres comprender?</span>
-                  <input
-                    aria-label="Pregunta o tema"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    maxLength={500}
-                    placeholder="Escribe tu pregunta o tema de interés."
-                    className="mt-2 w-full bg-transparent text-sm leading-6 outline-hidden placeholder:text-subtle-foreground"
-                  />
-                </span>
-              </label>
-            ) : (
-              <textarea
-                ref={textRef}
-                rows={2}
-                aria-label="Contenido"
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder="Pega aquí tu contenido..."
-                className={cn(
-                  BOX,
-                  "block max-h-80 min-h-[116px] resize-none overflow-y-auto p-5 leading-6 outline-hidden placeholder:text-subtle-foreground focus:border-ring sm:p-6",
-                )}
+          {mode === "buscar" ? (
+            <label className="kids-input">
+              <Search size={23} aria-hidden="true" />
+              <input
+                aria-label="Pregunta o tema"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                maxLength={500}
+                placeholder="Escribe tu pregunta o tema..."
               />
-            )}
-          </div>
+            </label>
+          ) : (
+            <textarea
+              ref={textRef}
+              rows={2}
+              aria-label="Contenido"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Pega aquí el texto que quieres comprender..."
+              className="kids-textarea"
+            />
+          )}
           {error && (
-            <p role="alert" className="mt-4 text-sm leading-6 text-destructive">
+            <p role="alert" className="kids-error">
               {error}
             </p>
           )}
           <button
             type="submit"
+            className="kids-understand"
             disabled={mutation.isPending}
             aria-busy={mutation.isPending}
-            className={cn(
-              "min-h-14 w-full rounded-2xl bg-primary px-4 text-xs font-semibold tracking-[0.16em] text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60 sm:min-h-16",
-              "mt-4",
-              mutation.isPending && "animate-pulse",
-            )}
           >
-            {mutation.isPending ? "COMPRENDIENDO..." : "COMPRENDER TEMA"}
+            <Search size={23} aria-hidden="true" />
+            {mutation.isPending ? "Comprendiendo..." : "Comprender"}
           </button>
-          <p className="mt-4 text-center text-xs font-medium leading-5 text-subtle-foreground">
-            Reconstruyendo fundamentos, relaciones y mecanismos.
-          </p>
           {mutation.isPending && (
-            <p className="mt-4 text-center text-xs leading-5 text-muted-foreground">
-              Construyendo la representación. Puede tardar hasta tres minutos.
+            <p role="status" className="kids-loading">
+              Estoy preparando tu explicación. Puede tardar hasta tres minutos.
             </p>
           )}
         </form>
+        <p className="kids-explore-label">O elige un ejemplo para explorar:</p>
+        <div className="kids-examples" aria-label="Preguntas para explorar">
+          {exampleTopics(visit > 0 ? visit - 1 : 0).map((topic) => (
+            <button
+              type="button"
+              disabled={mutation.isPending}
+              key={topic.question}
+              onClick={() => searchTopic(topic.question)}
+            >
+              <span aria-hidden="true">{topic.icon}</span>
+              {topic.question}
+            </button>
+          ))}
+        </div>
       </div>
     </main>
   );
