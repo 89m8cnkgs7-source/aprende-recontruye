@@ -14,6 +14,7 @@ import {
 } from "./reconstruct.shared";
 
 import { evaluateExplanation } from "./semantic-gate";
+import { normalizeJudgeEvaluations } from "./judge-normalization";
 import {
   createReconstructionBudget,
   logReconstructionStage,
@@ -117,7 +118,9 @@ const INSTRUCTIONS = `${ENGINE_PROMPT}\n\n${OUTPUT_ADAPTER}`;
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
-const MODELS = ["meta/muse-ember-1.1:free", "nvidia/nemotron-3.5-super-vl:free"];
+// Modelo gratuito reportado como activo; verificar disponibilidad antes de produccion; conviene configurar otro sin razonamiento largo cuando este disponible.
+const MODELS = ["nvidia/nemotron-3.5-super-vl:free"];
+const JUDGE_TIMEOUT_MS = 75_000;
 
 const ARC_PLAN_RESPONSE_FORMAT = {
   type: "json_schema",
@@ -329,9 +332,11 @@ async function completeWithOpenRouter(
 
   const started = Date.now();
   const controller = new AbortController();
-  const timeoutMs = budget
-    ? budget.timeoutMs(QUALITY_LIMITS.openRouterTimeoutMs)
-    : QUALITY_LIMITS.openRouterTimeoutMs;
+  const perCallTimeoutMs =
+    stage === "judge"
+      ? Math.min(QUALITY_LIMITS.openRouterTimeoutMs, JUDGE_TIMEOUT_MS)
+      : QUALITY_LIMITS.openRouterTimeoutMs;
+  const timeoutMs = budget ? budget.timeoutMs(perCallTimeoutMs) : perCallTimeoutMs;
   let outcome: "ok" | "error" | "timeout" = "error";
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -527,7 +532,8 @@ const makeSemanticJudge =
 
     const instructions = [
       SEMANTIC_JUDGE_INSTRUCTIONS,
-      "Evalúa exactamente una vez cada requisito obligatorio.",
+      "Devuelve exactamente un objeto por requisito obligatorio, sin repetir requirementId.",
+      "Usa evidence y explanation breves y concretas, sin razonamiento extenso.",
       "Identificadores obligatorios:",
       JSON.stringify(expectedIds),
       "Conserva cada requirementId exactamente.",
@@ -561,27 +567,18 @@ const makeSemanticJudge =
       throw new Error("El juez semántico devolvió un JSON inválido.");
     }
 
-    const receivedIds = parsed.evaluaciones.map((item) => item.requirementId);
+    const normalized = normalizeJudgeEvaluations(expectedIds, parsed.evaluaciones);
 
-    const valid =
-      receivedIds.length === expectedIds.length &&
-      new Set(receivedIds).size === receivedIds.length &&
-      expectedIds.every((id) => receivedIds.includes(id)) &&
-      receivedIds.every((id) => expectedIds.includes(id));
-
-    if (!valid) {
+    if (normalized.missingIds.length) {
       console.error("APRENDE JUDGE INCOMPLETE", {
         expected: expectedIds,
-        received: receivedIds,
+        missing: normalized.missingIds,
       });
-
-      throw new Error(
-        "Evaluación semántica incompleta: el juez no evaluó todos los requisitos obligatorios.",
-      );
+      throw new Error("Evaluación semántica incompleta: faltan requisitos obligatorios.");
     }
 
     return {
-      evaluaciones: parsed.evaluaciones,
+      evaluaciones: normalized.evaluaciones,
       erroresFactuales: parsed.erroresFactuales,
     };
   };
@@ -589,6 +586,9 @@ const makeSemanticJudge =
 // Desactivado por defecto.
 // No genera llamadas adicionales sin autorización.
 const SEMANTIC_GATE_ENABLED = true;
+// Politica conservadora: un juez fallido no aprueba automaticamente la respuesta.
+const JUDGE_FAILURE_POLICY = "fail-closed" as const;
+const JUDGE_MIN_REMAINING_MS = 12_000;
 
 export async function reconstructSource(source: string): Promise<ReconstructResult> {
   const trimmed = source.trim();
@@ -650,8 +650,28 @@ export async function reconstructSource(source: string): Promise<ReconstructResu
         (defect) => defect.severity === "critica" || defect.severity === "relevante",
       );
 
-      if (plan) {
-        const semanticGate = await evaluateExplanation(plan, result, makeSemanticJudge(budget));
+      if (plan && !blocking.length) {
+        if (budget.remainingMs() < JUDGE_MIN_REMAINING_MS) {
+          return {
+            ok: false,
+            error: "La explicación fue generada, pero no quedó tiempo suficiente para validarla.",
+          };
+        }
+        let semanticGate;
+        try {
+          semanticGate = await evaluateExplanation(plan, result, makeSemanticJudge(budget));
+        } catch (error) {
+          // Sin bypass: la respuesta existe, pero no se libera como validada.
+          if (JUDGE_FAILURE_POLICY === "fail-closed") {
+            console.error("APRENDE JUDGE FAILED", error);
+            return {
+              ok: false,
+              error:
+                "La explicación se generó, pero la evaluación semántica no pudo completarse. No se ha validado.",
+            };
+          }
+          throw error;
+        }
         console.log("APRENDE QUALITY GATE:", {
           passed: semanticGate.passed,
           defects: semanticGate.defects,
