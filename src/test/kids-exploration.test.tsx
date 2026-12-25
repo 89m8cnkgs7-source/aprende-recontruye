@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { fireEvent, render, screen, waitFor, cleanup } from "@testing-library/react";
@@ -41,7 +42,9 @@ async function start() {
   await router.load();
   render(
     <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
+      <StrictMode>
+        <RouterProvider router={router} />
+      </StrictMode>
     </QueryClientProvider>,
   );
   await screen.findByRole("button", { name: "¿Por qué llueve?" });

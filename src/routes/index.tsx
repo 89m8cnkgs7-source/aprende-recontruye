@@ -82,7 +82,10 @@ function Index() {
     return mutation.mutate({ data: { kind: "text", text: text.trim().slice(0, 200_000) } });
   }
   const autoSearch = useRef(false);
+  const visitCounted = useRef(false);
   useEffect(() => {
+    if (visitCounted.current) return;
+    visitCounted.current = true;
     setVisit((v) => v + 1);
   }, [setVisit]);
   useEffect(() => {
