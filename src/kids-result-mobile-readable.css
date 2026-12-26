@@ -1,0 +1,15 @@
+/* Mobile readability fixes, scoped to the result view. */
+@media (max-width: 699px) {
+  .kids-reading .kids-explanation-layout { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  .kids-reading .kids-section-title { font-size: 17px; line-height: 1.35; gap: 9px; }
+  .kids-reading .kids-step-bubble { flex-basis: 28px; width: 28px; height: 28px; font-size: 14px; }
+  .kids-reading .kids-result-paragraphs p { font-size: 16px; line-height: 1.5; font-weight: 500; }
+  .kids-reading .kids-topic-visual { width: 100%; max-width: 420px; margin-inline: auto; }
+  .kids-reading .kids-topic-visual img { width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; }
+  .kids-reading .kids-related > div { grid-template-columns: 1fr; gap: 10px; }
+  .kids-reading .kids-related button, .kids-reading .kids-preview-topic { min-height: 48px; padding: 12px 16px; font-size: 15px; }
+  .kids-reading .kids-next-adventure { grid-template-columns: minmax(90px,28%) minmax(0,1fr); }
+  .kids-reading .kids-next-adventure img { height: 160px; }
+  .kids-reading .kids-next-adventure button, .kids-reading .kids-preview-adventure { font-size: 15px; min-height: 90px; }
+  .kids-reading .kids-reading-card > button[aria-controls="kids-full-explanation"] { min-height: 40px !important; font-size: 13px !important; }
+}
