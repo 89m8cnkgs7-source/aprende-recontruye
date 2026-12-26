@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+﻿import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { AlignLeft, Search } from "lucide-react";
@@ -102,9 +102,9 @@ function Index() {
     mutation.mutate({ data: { kind: "search", query: topic } });
   }
   return (
-    <main className="kids-home">
+    <main className="kids-home" style={{ backgroundImage: "url(/assets/kids/kids-background.jpg)", backgroundSize: "cover", backgroundPosition: "center" }}>
       <img
-        src={explorer.url}
+        src="/assets/kids/kids-explorer-main.png"
         alt=""
         width={1024}
         height={1536}
@@ -218,3 +218,5 @@ function Index() {
     </main>
   );
 }
+
+

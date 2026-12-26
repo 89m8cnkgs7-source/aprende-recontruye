@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
  * - Keep every @import in this top block, above @theme and the rest of the file. Install an
  *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
@@ -79,27 +79,17 @@
   /* APRENDE is dark-only: near-black surfaces, off-white ink, no accent hue. */
   color-scheme: light;
   --radius: 0.625rem;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.97 0 0);
-  --card: oklch(0.178 0 0);
-  --card-foreground: oklch(0.97 0 0);
   --popover: oklch(0.178 0 0);
   --popover-foreground: oklch(0.97 0 0);
-  --primary: oklch(0.97 0 0);
-  --primary-foreground: oklch(0.145 0 0);
   --secondary: oklch(0.22 0 0);
   --secondary-foreground: oklch(0.97 0 0);
   --muted: oklch(0.22 0 0);
-  --muted-foreground: oklch(0.6 0 0);
-  --subtle-foreground: oklch(0.8 0 0);
   --faint-foreground: oklch(0.42 0 0);
   --accent: oklch(0.22 0 0);
   --accent-foreground: oklch(0.97 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.97 0 0);
-  --border: oklch(0.255 0 0);
   --input: oklch(0.255 0 0);
-  --ring: oklch(0.6 0 0);
   --chart-1: oklch(0.97 0 0);
   --chart-2: oklch(0.8 0 0);
   --chart-3: oklch(0.6 0 0);
@@ -113,33 +103,9 @@
   --sidebar-accent-foreground: oklch(0.97 0 0);
   --sidebar-border: oklch(0.255 0 0);
   --sidebar-ring: oklch(0.6 0 0);
-}
 
-.aprende-entry {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.96 0.012 100);
-  --card: oklch(0.29 0 0);
-  --primary: oklch(0.95 0.022 100);
-  --primary-foreground: oklch(0.36 0.015 100);
-  --subtle-foreground: oklch(0.83 0.012 100);
-  --border: oklch(0.4 0.005 100);
-  --ring: oklch(0.85 0.015 100);
-}
+/* Paleta APRENDE Kids */
 
-@layer base {
-  * {
-    border-color: var(--color-border);
-  }
-
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-  }
-}
-
-/* APRENDE Kids: shared palette and illustrated world. */
-:root {
   --background: oklch(0.37 0.14 255);
   --foreground: oklch(0.25 0.09 260);
   --card: oklch(0.99 0.006 270);
@@ -161,6 +127,23 @@
     0 5px 0 color-mix(in oklab, var(--foreground) 18%, transparent),
     0 8px 20px color-mix(in oklab, var(--foreground) 18%, transparent);
 }
+
+
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+  }
+}
+
+/* APRENDE Kids: shared palette and illustrated world. */
+
 button {
   cursor: pointer;
 }
@@ -546,33 +529,6 @@ a:focus-visible {
     min-height: 120px;
   }
 }
-/* Keep the illustrated character clear of the logo and the examples within reach. */
-.kids-world {
-  top: 60px;
-  height: 620px;
-  object-fit: fill;
-}
-.kids-welcome {
-  height: 180px;
-}
-.kids-home-content {
-  padding-bottom: 20px;
-}
-.kids-examples button {
-  min-height: 94px;
-}
-@media (min-width: 700px) {
-  .kids-world {
-    height: 950px;
-    top: 65px;
-  }
-  .kids-home {
-    min-height: 1000px;
-  }
-  .kids-welcome {
-    height: 310px;
-  }
-}
 .kids-reading-card {
   counter-reset: kids-step;
 }
@@ -594,3 +550,7 @@ a:focus-visible {
 .kids-reading .kids-article > p {
   color: var(--kids-ink);
 }
+
+
+
+
