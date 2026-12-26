@@ -35,7 +35,7 @@ function VistaKids() {
   const [expanded,setExpanded]=useState(false);
   const [selected,setSelected]=useState(0);
   if (!import.meta.env.DEV) return <Navigate to="/" replace />;
-  const example=examples[selected];
+  const example=examples[selected] ?? examples[0]!;
   function choose(index:number){setSelected(index);setExpanded(false);window.scrollTo({top:0,behavior:"smooth"});}
   return <main className="kids-reading min-h-screen"><div className="kids-result-container">
     <header className="kids-reading-header"><Link to="/" aria-label="ATRÁS" className="kids-result-back"><ArrowLeft aria-hidden="true" /></Link><span className="kids-brand"><span aria-hidden="true">📖</span> APRENDE <span className="kids-word"><i>K</i><i>i</i><i>d</i><i>s</i></span></span><span className="kids-result-actions" aria-label="Vista de prueba sin acciones" /></header>
