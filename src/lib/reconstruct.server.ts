@@ -585,7 +585,8 @@ const makeSemanticJudge =
 
 // Desactivado por defecto.
 // No genera llamadas adicionales sin autorización.
-const SEMANTIC_GATE_ENABLED = true;
+const ARC_ENABLED = true;
+const SEMANTIC_GATE_ENABLED = false;
 // Politica conservadora: un juez fallido no aprueba automaticamente la respuesta.
 const JUDGE_FAILURE_POLICY = "fail-closed" as const;
 const JUDGE_MIN_REMAINING_MS = 12_000;
@@ -601,7 +602,7 @@ export async function reconstructSource(source: string): Promise<ReconstructResu
   try {
     let plan: ComprehensionPlan | null = null;
 
-    if (SEMANTIC_GATE_ENABLED) {
+    if (ARC_ENABLED) {
       plan = await generateArcPlan(content, budget);
 
       if (!plan) {
@@ -650,7 +651,7 @@ export async function reconstructSource(source: string): Promise<ReconstructResu
         (defect) => defect.severity === "critica" || defect.severity === "relevante",
       );
 
-      if (plan && !blocking.length) {
+      if (SEMANTIC_GATE_ENABLED && plan && !blocking.length) {
         if (budget.remainingMs() < JUDGE_MIN_REMAINING_MS) {
           return {
             ok: false,
