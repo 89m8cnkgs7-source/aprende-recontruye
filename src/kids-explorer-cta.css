@@ -1,17 +1,20 @@
-/* Explorer and CTA: unified visual transition into related topics. */
+/* Continuous result surface and explorer, scoped to Kids preview. */
 .kids-reading .kids-next-adventure{display:grid;grid-template-columns:minmax(145px,31%) minmax(0,1fr);align-items:end;gap:0}
-.kids-reading .kids-next-adventure img{display:block;width:100%;height:205px;object-fit:contain;object-position:center bottom;align-self:end}
+.kids-reading .kids-next-adventure img{display:block;width:100%;height:205px;object-fit:contain;object-position:center bottom;align-self:end;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%)}
 .kids-reading .kids-next-adventure button.kids-preview-adventure{align-self:end;display:flex;justify-content:space-between;align-items:center;min-height:90px;padding:13px 16px;border:4px solid white;border-radius:30px;background:linear-gradient(110deg,#e0e8ff,#e9d5ff);color:#102344;font-weight:850;text-align:left;line-height:1.25}
-/* Remove the hard white-card edge, continue the same lavender tone below. */
-.kids-reading .kids-reading-card{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;overflow:visible;background:linear-gradient(180deg,#fff 0%,#f8f5ff 67%,#e2dcff 100%)}
-.kids-reading .kids-related{position:relative;margin-top:0;border:0;background:linear-gradient(180deg,#e2dcff,#e7e1ff 75%,transparent);border-radius:0 0 22px 22px}
-.kids-reading .kids-next-adventure img{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 78%,transparent 100%)}
+/* One identical background across the card and related section: no lavender-white seam. */
+.kids-reading .kids-reading-card{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;overflow:visible;background:#f8f5ff}
+.kids-reading .kids-related{position:relative;margin-top:0;border:0;background:#f8f5ff;border-radius:0 0 22px 22px}
 @media(max-width:699px){
 .kids-reading .kids-next-adventure{grid-template-columns:112px minmax(0,1fr)}
 .kids-reading .kids-next-adventure img{height:128px}
 .kids-reading .kids-next-adventure button.kids-preview-adventure{min-height:72px;padding:9px 12px;font-size:13px;border-radius:26px}
-.kids-reading.kids-preview-collapsed .kids-reading-card{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;overflow:visible}
-.kids-reading.kids-preview-collapsed .kids-related{margin-top:0;padding-top:7px}
+.kids-reading.kids-preview-collapsed .kids-reading-card{border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;overflow:visible;background:#f8f5ff}
+.kids-reading.kids-preview-collapsed .kids-related{margin-top:-5px;padding:0 2px 3px;background:#f8f5ff}
+.kids-reading.kids-preview-collapsed .kids-related h2{margin:0 0 3px;font-size:14px}
+.kids-reading.kids-preview-collapsed .kids-related>div{gap:5px}
+.kids-reading.kids-preview-collapsed .kids-related button.kids-preview-topic{min-height:47px;padding:3px 4px;border-radius:17px;font-size:10px;gap:1px}
+.kids-reading.kids-preview-collapsed .kids-related button.kids-preview-topic>span{font-size:15px}
 .kids-reading.kids-preview-collapsed .kids-next-adventure{grid-template-columns:116px minmax(0,1fr);margin:0 -5px;align-items:end}
 .kids-reading.kids-preview-collapsed .kids-next-adventure img{height:106px;width:116px;object-fit:contain;object-position:center bottom;transform:scale(1.12);transform-origin:center bottom}
 .kids-reading.kids-preview-collapsed .kids-next-adventure button.kids-preview-adventure{align-self:end;min-height:64px;padding:8px 10px;font-size:12px;border-width:3px;border-radius:25px}
@@ -20,4 +23,5 @@
 .kids-reading.kids-preview-collapsed .kids-next-adventure img{height:92px}
 .kids-reading.kids-preview-collapsed .kids-next-adventure button.kids-preview-adventure{min-height:58px}
 .kids-reading.kids-preview-collapsed .kids-reading-card>button[aria-controls="kids-full-explanation"]{margin-bottom:0}
+.kids-reading.kids-preview-collapsed .kids-related button.kids-preview-topic{min-height:43px}
 }
