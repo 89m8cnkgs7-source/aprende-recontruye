@@ -1,31 +1,30 @@
-/* Result-only presentation. All selectors are scoped to /resultado. */
-.kids-reading { min-height:100svh; overflow-x:clip; background:linear-gradient(180deg, var(--background) 0%, var(--kids-sky) 25%, var(--kids-lilac) 77%, var(--card) 100%); }
-.kids-result-container { width:100%; max-width:850px; margin-inline:auto; padding:18px 14px 40px; box-sizing:border-box; }
-.kids-reading .kids-reading-header { display:grid; grid-template-columns:44px minmax(0,1fr) 88px; align-items:center; gap:5px; margin-bottom:16px; }
-.kids-reading .kids-brand { justify-content:center; min-width:0; white-space:nowrap; font-size:clamp(16px,4.6vw,29px); letter-spacing:-.6px; gap:3px; }
+/* Scoped result page design; home remains unchanged. */
+.kids-reading { min-height:100svh; overflow-x:clip; background:linear-gradient(180deg,var(--background),var(--kids-sky) 32%,var(--kids-lilac) 78%,var(--card)); }
+.kids-result-container { box-sizing:border-box; width:100%; max-width:850px; margin:auto; padding:18px 14px 36px; }
+.kids-reading .kids-reading-header { display:grid; grid-template-columns:42px minmax(0,1fr) 86px; gap:4px; align-items:center; margin-bottom:16px; }
+.kids-reading .kids-brand { min-width:0; justify-content:center; gap:3px; white-space:nowrap; font-size:clamp(16px,4.6vw,29px); letter-spacing:-.6px; }
 .kids-reading .kids-brand > span:first-child { font-size:clamp(20px,5vw,32px); }
-.kids-result-back,.kids-result-actions button { display:grid; place-items:center; width:40px; height:42px; border:0; border-radius:14px; color:var(--kids-ink); background:transparent; }
+.kids-result-back,.kids-result-actions button { display:grid; place-items:center; width:40px; height:42px; border:0; border-radius:14px; background:transparent; color:var(--kids-ink); }
 .kids-result-back:hover,.kids-result-actions button:hover:not(:disabled) { background:color-mix(in oklab,var(--kids-ink) 16%,transparent); }
 .kids-result-actions { display:flex; justify-content:flex-end; gap:3px; }
 .kids-result-actions svg,.kids-result-back svg { width:21px; height:21px; }
-.kids-reading .kids-result-title { color:var(--kids-ink); text-align:center; font-size:clamp(28px,7.5vw,45px); font-weight:900; line-height:1.12; margin:18px 0 20px; overflow-wrap:anywhere; text-shadow:0 3px 8px color-mix(in oklab,var(--background) 70%,transparent); }
-.kids-reading .kids-result-notice { margin:10px 0; padding:10px 14px; border-radius:14px; background:var(--card); color:var(--foreground); font-weight:700; font-size:14px; }
-.kids-reading .kids-reading-card { min-width:0; padding:clamp(17px,4vw,32px); border:1px solid var(--card); border-radius:34px; background:linear-gradient(145deg,var(--card) 5%,color-mix(in oklab,var(--kids-lilac) 28%,var(--card)) 100%); box-shadow:0 14px 32px color-mix(in oklab,var(--background) 26%,transparent); counter-reset:none; }
-.kids-reading .kids-result-block { min-width:0; margin:0 0 19px; }
+.kids-reading .kids-result-title { color:var(--kids-ink); text-align:center; font-size:clamp(29px,7.5vw,45px); font-weight:900; line-height:1.12; margin:18px 0 20px; overflow-wrap:anywhere; text-shadow:0 3px 8px color-mix(in oklab,var(--background) 70%,transparent); }
+.kids-reading .kids-result-notice { margin:10px 0; padding:10px 14px; border-radius:14px; background:var(--card); color:var(--foreground); font-size:14px; font-weight:700; }
+.kids-reading .kids-reading-card { min-width:0; padding:clamp(19px,4vw,32px); border:1px solid var(--card); border-radius:34px; background:linear-gradient(145deg,var(--card),color-mix(in oklab,var(--kids-lilac) 25%,var(--card))); box-shadow:0 14px 32px color-mix(in oklab,var(--background) 26%,transparent); counter-reset:none; }
+.kids-reading .kids-result-block { min-width:0; margin:0 0 18px; }
 .kids-reading .kids-result-block + .kids-result-block { margin-top:18px; }
-.kids-reading .kids-result-intro p:first-child { font-weight:850; font-size:clamp(17px,4vw,21px); }
-.kids-reading .kids-section-title { display:flex; align-items:flex-start; gap:10px; margin:0 0 8px; padding:0; border:0; font-size:clamp(16px,4vw,21px); line-height:1.25; color:var(--foreground); font-weight:900; counter-increment:none; }
+.kids-reading .kids-section-title { display:flex; align-items:flex-start; gap:10px; margin:0 0 8px; padding:0; border:0; color:var(--foreground); font-size:clamp(17px,4.3vw,21px); line-height:1.26; font-weight:900; counter-increment:none; }
 .kids-reading .kids-section-title::before { display:none; }
-.kids-step-bubble { flex:0 0 26px; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:var(--background); color:var(--kids-ink); font-size:14px; line-height:1; }
+.kids-step-bubble { flex:0 0 27px; width:27px; height:27px; display:grid; place-items:center; border-radius:50%; background:var(--background); color:var(--kids-ink); font-size:14px; }
 .kids-result-paragraphs { display:grid; gap:10px; min-width:0; }
-.kids-reading .kids-result-paragraphs p { margin:0; color:var(--foreground); font-size:clamp(15px,3.7vw,18px); line-height:1.42; overflow-wrap:anywhere; white-space:pre-wrap; }
-.kids-reading .kids-highlight { color:var(--foreground); background:color-mix(in oklab,var(--primary) 60%,var(--card)); border-radius:9px; padding:1px 4px; box-decoration-break:clone; }
+.kids-reading .kids-result-paragraphs p { margin:0; color:var(--foreground); font-size:clamp(16px,4vw,19px); line-height:1.5; overflow-wrap:anywhere; white-space:pre-wrap; }
+.kids-reading .kids-highlight { color:var(--foreground); background:color-mix(in oklab,var(--primary) 60%,var(--card)); border-radius:8px; padding:1px 4px; box-decoration-break:clone; }
 .kids-reading .kids-highlight:nth-of-type(3n+2) { background:color-mix(in oklab,var(--kids-cyan) 55%,var(--card)); }
 .kids-reading .kids-highlight:nth-of-type(3n) { background:var(--kids-lilac); }
 .kids-result-diagram { max-width:100%; min-width:0; overflow-x:auto; white-space:pre; padding:14px; border:1px solid var(--border); border-radius:17px; background:color-mix(in oklab,var(--kids-lilac) 40%,var(--card)); color:var(--foreground); font:13px/1.5 ui-monospace,monospace; }
-.kids-reading .kids-next-adventure { display:grid; grid-template-columns:clamp(65px,19vw,125px) minmax(0,1fr); align-items:end; gap:6px; min-width:0; margin:15px -8px -8px; padding:8px; border-radius:28px; background:color-mix(in oklab,var(--kids-lilac) 24%,var(--card)); box-shadow:none; }
-.kids-reading .kids-next-adventure img { width:100%; height:clamp(100px,28vw,150px); object-fit:contain; object-position:center bottom; border:0; border-radius:0; mask-image:linear-gradient(black 75%,transparent 100%); }
-.kids-reading .kids-next-adventure button { min-width:0; min-height:80px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:6px; text-align:left; color:var(--foreground); border-radius:25px; background:linear-gradient(120deg,color-mix(in oklab,var(--kids-lilac) 70%,var(--card)),var(--kids-lilac)); font-size:clamp(12px,3.5vw,16px); font-weight:800; overflow-wrap:anywhere; }
+.kids-reading .kids-next-adventure { display:grid; grid-template-columns:clamp(94px,25vw,145px) minmax(0,1fr); align-items:end; gap:4px; min-width:0; margin:20px -8px -8px; padding:8px; border-radius:28px; background:color-mix(in oklab,var(--kids-lilac) 24%,var(--card)); box-shadow:none; }
+.kids-reading .kids-next-adventure img { width:100%; height:clamp(130px,34vw,190px); object-fit:contain; object-position:center bottom; border:0; border-radius:0; mask-image:linear-gradient(black 80%,transparent); }
+.kids-reading .kids-next-adventure button { min-width:0; min-height:95px; padding:12px; display:flex; align-items:center; justify-content:space-between; gap:6px; text-align:left; color:var(--foreground); border-radius:25px; background:linear-gradient(120deg,color-mix(in oklab,var(--kids-lilac) 70%,var(--card)),var(--kids-lilac)); font-size:clamp(13px,3.5vw,16px); font-weight:800; overflow-wrap:anywhere; }
 .kids-reading .kids-next-adventure strong { display:block; margin-top:4px; font-size:inherit; font-weight:900; }
 .kids-reading .kids-next-adventure svg { flex-shrink:0; width:20px; }
 .kids-reading .kids-related { color:var(--foreground); margin-top:18px; padding:8px 4px 20px; }
@@ -33,4 +32,5 @@
 .kids-reading .kids-related > div { display:flex; flex-wrap:wrap; gap:9px; min-width:0; }
 .kids-reading .kids-related button { min-height:42px; min-width:0; max-width:100%; display:inline-flex; align-items:center; gap:6px; padding:9px 12px; border:1px solid var(--card); border-radius:999px; background:linear-gradient(160deg,var(--card),color-mix(in oklab,var(--kids-lilac) 38%,var(--card))); color:var(--foreground); text-align:left; overflow-wrap:anywhere; font-size:clamp(12px,3vw,14px); font-weight:800; box-shadow:0 4px 12px color-mix(in oklab,var(--background) 16%,transparent); }
 .kids-reading .kids-related button > span { display:inline; font-size:18px; margin:0; flex-shrink:0; }
-@media(max-width:390px) { .kids-result-container { padding-inline:10px; } .kids-reading .kids-reading-header { grid-template-columns:38px minmax(0,1fr) 80px; gap:2px; } .kids-result-back,.kids-result-actions button { width:37px; } .kids-reading .kids-brand { font-size:16px; } .kids-reading .kids-brand > span:first-child { font-size:20px; } .kids-reading .kids-reading-card { border-radius:30px; padding:16px; } }
+@media(max-width:600px) { .kids-result-container { padding-inline:10px; } .kids-reading .kids-reading-card { padding:19px; border-radius:30px; } .kids-reading .kids-result-paragraphs p { font-size:17px; } .kids-reading .kids-next-adventure { grid-template-columns:100px minmax(0,1fr); } .kids-reading .kids-next-adventure img { height:145px; } }
+@media(max-width:390px) { .kids-reading .kids-reading-header { grid-template-columns:38px minmax(0,1fr) 80px; gap:2px; } .kids-result-back,.kids-result-actions button { width:37px; } .kids-reading .kids-brand { font-size:16px; } .kids-reading .kids-brand > span:first-child { font-size:20px; } .kids-reading .kids-next-adventure { grid-template-columns:86px minmax(0,1fr); } .kids-reading .kids-next-adventure img { height:130px; } }
