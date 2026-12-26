@@ -7,8 +7,8 @@ const MAX_CACHE = 32;
 export type IllustrationInput = { title: string; explanation: string };
 
 export async function generateKidsIllustration(input: IllustrationInput): Promise<string | null> {
-  const key = process.env.OPENROUTER_API_KEY;
-  const model = process.env.KIDS_IMAGE_MODEL;
+  const key = process.env['OPENROUTER_API_KEY'];
+  const model = process.env['KIDS_IMAGE_MODEL'];
   if (!key || !model) return null;
   const title = input.title.trim().slice(0, 180);
   const explanation = input.explanation.trim().slice(0, 1200);
