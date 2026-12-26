@@ -1,4 +1,4 @@
-﻿import "@/kids-result.css";
+import "@/kids-result.css";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, Copy, Download, Check } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -64,18 +64,26 @@ function Resultado() {
   const narrative=blocks.filter(b=>b.tipo!=="diagrama");
   const groupSize=Math.max(1,Math.ceil(narrative.length/3));
   const groups=Array.from({length:Math.ceil(narrative.length/groupSize)},(_,i)=>narrative.slice(i*groupSize,(i+1)*groupSize));
+  const opening=narrative[0] ? brief(narrative[0].contenido) : "";
   function explore(question:string){setMode("buscar");setQuery(question);setPendingSearch(question);void navigate({to:"/"});}
   async function copyResult(){try{await navigator.clipboard.writeText([result.titulo,...result.bloques.map(b=>`${b.nombre}\n${b.contenido}`.trim())].join("\n\n"));setError(null);setCopied(true);}catch{setError("No se pudo copiar. Selecciona el texto y cópialo a mano.");}}
   return <main className="kids-reading min-h-screen"><div className="kids-result-container">
     <header className="kids-reading-header"><Link to="/" aria-label="ATRÁS" className="kids-result-back" title="ATRÁS"><ArrowLeft aria-hidden="true" /></Link><span className="kids-brand"><span aria-hidden="true">📖</span> APRENDE <span className="kids-word"><i>K</i><i>i</i><i>d</i><i>s</i></span></span><div className="kids-result-actions"><button type="button" onClick={copyResult} aria-label={copied?"Copiado":"Copiar explicación"} title={copied?"Copiado":"Copiar"}>{copied?<Check aria-hidden="true"/>:<Copy aria-hidden="true"/>}</button><button type="button" aria-label="Descargar PDF" title={pdfFile.status==="preparing"?"Preparando PDF...":"Descargar PDF"} disabled={pdfFile.status!=="ready"} aria-busy={pdfFile.status==="preparing"} onClick={()=>{if(pdfFile.status==="ready")void deliverFile(pdfFile.blob,pdfFileName(result.titulo));}}><Download aria-hidden="true"/></button></div></header>
     <article aria-label="Reconstrucción" className="kids-article"><h1 className="kids-result-title">{result.titulo}</h1>{copied&&<p role="status" className="kids-result-notice">¡Copiado!</p>}{error&&<p role="alert" className="kids-result-notice">{error}</p>}{pdfFile.status==="failed"&&<p role="status" className="kids-result-notice">No se pudo preparar el PDF. Usa Copiar para llevarte el resultado.</p>}{outcome.truncated&&<p role="status" className="kids-result-notice">El contenido era muy largo: se reconstruyó solo la primera parte.</p>}
     <div className="kids-reading-card">
-      <p className="kids-result-summary-label">Vamos a entenderlo en {groups.length} pasos:</p>
-      {groups.map((group,index)=><section className="kids-result-block" key={index}><h2 className="kids-section-title"><span className="kids-step-bubble" aria-hidden="true">{index+1}</span>{group[0]?.nombre.trim()||`Paso ${index+1}`}</h2><div className="kids-result-paragraphs">{group.map((block,i)=><p key={i}>{renderEmphasis(brief(block.contenido),block.enfasis)}</p>)}</div></section>)}
-      {blocks.some(b=>b.tipo==="diagrama")&&<p className="kids-result-diagram-hint">Hay un diagrama que puedes consultar en la explicación completa.</p>}
-      <button type="button" className="kids-complete-toggle" aria-expanded={expanded} aria-controls="kids-full-explanation" onClick={()=>setExpanded(!expanded)}>{expanded?"Ocultar explicación completa":"Ver explicación completa"}<ChevronRight aria-hidden="true" className={expanded?"rotate-90":""}/></button>
-      {expanded&&<div id="kids-full-explanation" className="kids-full-explanation">{blocks.map((block,index)=><section className="kids-result-block" key={`${index}-${block.nombre}`}>{block.nombre.trim()&&<h2 className="kids-section-title">{block.nombre}</h2>}{block.tipo==="diagrama"?<pre className="kids-result-diagram" tabIndex={0}>{block.contenido}</pre>:<div className="kids-result-paragraphs">{block.contenido.trim().split(/\n\s*\n/).filter(Boolean).map((p,i)=><p key={i}>{renderEmphasis(p,block.enfasis)}</p>)}</div>}</section>)}</div>}
+      {opening&&<p className="mb-4 text-[17px] leading-snug font-extrabold text-[#102b53] sm:text-xl">{renderEmphasis(opening,narrative[0]?.enfasis)}</p>}
+      <div className="grid min-w-0 gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)] md:items-start">
+        <div className="min-w-0">
+          {groups.map((group,index)=><section className="kids-result-block" key={index}><h2 className="kids-section-title"><span className="kids-step-bubble" aria-hidden="true">{index+1}</span>{group[0]?.nombre.trim()||`Paso ${index+1}`}</h2><div className="kids-result-paragraphs">{group.map((block,i)=><p key={i}>{renderEmphasis(brief(block.contenido),block.enfasis)}</p>)}</div></section>)}
+        </div>
+        {groups.length>1&&<figure aria-label="Secuencia visual de la explicación" className="min-w-0 rounded-[28px] border border-sky-100 bg-gradient-to-b from-sky-300 via-sky-100 to-violet-100 p-4 shadow-inner">
+          <figcaption className="mb-3 text-center text-base font-black text-[#092e66]">Así se relacionan los pasos</figcaption>
+          <ol className="grid gap-2">{groups.map((group,index)=><li key={index} className="min-w-0"><div className="flex items-center gap-3 rounded-2xl bg-white/90 p-3 text-[#092e66] shadow-sm"><span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#12559b] font-black text-white">{index+1}</span><span className="min-w-0 break-words text-sm font-extrabold leading-tight">{group[0]?.nombre.trim()||`Paso ${index+1}`}</span></div>{index<groups.length-1&&<div aria-hidden="true" className="py-1 text-center text-xl font-black text-[#12559b]">↓</div>}</li>)}</ol>
+        </figure>}
+      </div>
+      {blocks.some(b=>b.tipo==="diagrama")&&<p className="my-3 text-sm font-bold text-[#102b53]">El diagrama original está en la explicación completa.</p>}
+      <button type="button" className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-violet-200 bg-violet-100 px-4 py-2 text-sm font-extrabold text-[#092e66] shadow-sm hover:bg-violet-200" aria-expanded={expanded} aria-controls="kids-full-explanation" onClick={()=>setExpanded(!expanded)}>{expanded?"Ocultar explicación completa":"Ver explicación completa"}<ChevronRight aria-hidden="true" className={`size-5 transition-transform ${expanded?"rotate-90":""}`}/></button>
+      <div id="kids-full-explanation" hidden={!expanded} className="mt-5 border-t border-violet-200 pt-5">{expanded&&blocks.map((block,index)=><section className="kids-result-block" key={`${index}-${block.nombre}`}>{block.nombre.trim()&&<h2 className="kids-section-title">{block.nombre}</h2>}{block.tipo==="diagrama"?<pre className="kids-result-diagram" tabIndex={0}>{block.contenido}</pre>:<div className="kids-result-paragraphs">{block.contenido.trim().split(/\n\s*\n/).filter(Boolean).map((p,i)=><p key={i}>{renderEmphasis(p,block.enfasis)}</p>)}</div>}</section>)}</div>
       <div className="kids-next-adventure"><img src="/assets/kids/kids-explorer-pointing.png" alt="Tu compañero explorador" width={1024} height={1536} loading="lazy"/><button type="button" onClick={()=>explore(nextQuestion)}><span>¿Seguimos explorando? <strong>{nextQuestion}</strong></span><ChevronRight aria-hidden="true"/></button></div>
     </div><section className="kids-related" aria-label="También puedes explorar"><h2>También puedes explorar:</h2><div>{topics.map((question,i)=><button type="button" key={question} onClick={()=>explore(question)}><span aria-hidden="true">{["☁️","☀️","🌱"][i%3]}</span>{question}</button>)}</div></section></article></div></main>;
 }
-
