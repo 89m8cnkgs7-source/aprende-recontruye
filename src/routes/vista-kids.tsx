@@ -1,4 +1,5 @@
 import "@/kids-result-final.css";
+import "@/kids-result-mobile-readable.css";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
