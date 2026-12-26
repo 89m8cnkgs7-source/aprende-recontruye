@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+﻿import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
@@ -12,7 +12,6 @@ import { useEffect, type ReactNode } from "react";
 import { AprendeSessionProvider } from "@/lib/aprende-session";
 import appCss from "../styles.css?url";
 import kidsReferenceCss from "../kids-reference.css?url";
-import kidsPairCss from "../kids-pair.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -61,7 +60,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "stylesheet", href: kidsReferenceCss },
-      { rel: "stylesheet", href: kidsPairCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "preconnect", href: "https://<scrubbed-url-domain>" },
       { rel: "preconnect", href: "https://<scrubbed-url-domain>", crossOrigin: "anonymous" },
