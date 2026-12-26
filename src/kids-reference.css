@@ -1,0 +1,46 @@
+/* Visual-only refinement for APRENDE Kids reference. Keep logic and content unchanged. */
+.kids-home {
+  background: radial-gradient(circle at 55% 32%, #228ce2 0%, #0862b4 48%, #06447e 75%, #052e61 100%);
+}
+.kids-home-content { max-width: 590px; padding: 26px 25px 30px; }
+.kids-brand { font-size: clamp(25px, 5.8vw, 34px); letter-spacing: -1px; text-shadow: 0 2px 6px #002b6090; }
+.kids-brand > span:first-child { font-size: 37px; }
+.kids-world { top: 105px; height: 54%; object-fit: cover; object-position: center 22%; }
+.kids-home::after { inset: 42% 0 0; background: linear-gradient(transparent 0%, #086aa075 45%, #19a6a288 76%, #61b94190 100%); }
+.kids-welcome { height: clamp(235px, 45svh, 420px); padding-top: 35px; }
+.kids-welcome p { width: clamp(175px, 41%, 245px); padding: 24px 18px; border: 2px solid #fff; border-radius: 52% 52% 50% 14%; font-size: clamp(19px, 4.6vw, 29px); line-height: 1.12; background: linear-gradient(145deg,#fff,#dce7ff); box-shadow: 0 12px 24px #053a7a55; }
+.kids-headline { font-size: clamp(32px, 7.6vw, 47px); line-height: 1.04; letter-spacing: -1px; text-shadow: 0 3px 5px #05295a9c; margin: 0; }
+.kids-headline em { color: #ffdb4e; }
+.kids-description { font-size: clamp(15px, 3.5vw, 21px); line-height: 1.4; margin-top: 15px; }
+.kids-form { margin-top: 20px; }
+.kids-tabs { margin-bottom: 11px; }
+.kids-tabs button { padding: 6px 14px; border-radius: 20px; background: #002e6380; color: white; }
+.kids-input { padding: 17px 21px; border-radius: 50px; border: 1px solid #fff; box-shadow: 0 5px 0 #06366c30, 0 12px 20px #002c6450; }
+.kids-input input { font-size: clamp(16px,3.8vw,22px); }
+.kids-understand { width: 84%; min-height: 64px; padding: 15px; margin-top: 14px; border: 2px solid #fff1a4; border-radius: 44px; background: linear-gradient(180deg,#ffe76a,#ffcf3d); color: #073776; font-size: clamp(21px,5vw,29px); box-shadow: 0 6px 0 #ca921b,0 12px 22px #003b6c65; }
+.kids-explore-label { font-size: 16px; margin: 21px 0 14px; }
+.kids-examples { gap: 11px; }
+.kids-examples button { min-height: 125px; border: 2px solid #ffffff; border-radius: 29px; background: linear-gradient(160deg,#fff,#dcefff); color: #092e66; font-size: clamp(12px,3vw,16px); box-shadow: 0 7px 14px #003f6d45; }
+.kids-examples button > span { font-size: 38px; }
+.kids-reading { min-height: 100svh; background: linear-gradient(180deg,#062b59 0%,#0968bb 29%,#dce4ff 88%,#f2f0ff 100%); }
+.kids-result-heading h1 { font-size: clamp(32px,7vw,47px); text-align: center; text-shadow: 0 3px 6px #002c6580; }
+.kids-reading-card { background: linear-gradient(145deg,#fff,#f7f5ff); border: 1px solid #fff; border-radius: 36px; padding: clamp(20px,5vw,34px); box-shadow: 0 12px 35px #06377d50; }
+.kids-reading-card p { color: #101d36; font-size: clamp(16px,3.6vw,20px); line-height: 1.47; }
+.kids-section-title { color: #082d67; font-size: clamp(19px,4vw,24px); }
+.kids-section-title::before { background: #12559b; color: white; }
+.kids-highlight { background: #bce6ff; border-radius: 10px; padding: 1px 5px; }
+.kids-next-adventure { border-radius: 32px; background: #fff; box-shadow: 0 10px 28px #092f7950; }
+.kids-next-adventure button { border-radius: 25px; background: linear-gradient(120deg,#dce6ff,#e9d6ff); }
+.kids-related { color: #092e66; }
+.kids-related > div { gap: 10px; }
+.kids-related button { border-radius: 26px; background: linear-gradient(160deg,#fff,#eff0ff); min-height: 77px; }
+@media (min-width:700px) {
+  .kids-home { max-width: 700px; }
+  .kids-world { top: 110px; height: 580px; }
+  .kids-welcome { height: 370px; }
+}
+@media (max-width:370px) {
+  .kids-home-content { padding-inline: 15px; }
+  .kids-welcome { height: 220px; }
+  .kids-examples button { min-height: 105px; }
+}
