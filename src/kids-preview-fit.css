@@ -1,6 +1,6 @@
-/* Compact viewport composition for the local Kids preview only. */
+/* Scoped mobile preview proportions; full explanation remains expandable. */
 @media(max-width:699px){
-.kids-reading.kids-preview-collapsed{height:100svh;min-height:0;overflow:hidden}
+.kids-reading.kids-preview-collapsed{min-height:100svh;height:100svh;overflow:hidden}
 .kids-reading.kids-preview-collapsed .kids-result-container{height:100%;padding:6px 9px 4px;display:flex;flex-direction:column}
 .kids-reading.kids-preview-collapsed .kids-reading-header{flex-shrink:0;min-height:34px}
 .kids-reading.kids-preview-collapsed .kids-result-back{height:34px}
@@ -12,14 +12,15 @@
 .kids-reading.kids-preview-collapsed .kids-result-block{margin:0 0 6px}
 .kids-reading.kids-preview-collapsed .kids-section-title{font-size:12px;line-height:1.2;margin:0 0 3px;gap:4px}
 .kids-reading.kids-preview-collapsed .kids-step-bubble{flex:0 0 18px;width:18px;height:18px;font-size:10px}
-.kids-reading.kids-preview-collapsed .kids-result-paragraphs p{font-size:12px;line-height:1.28;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* Never truncate educational sentences with ellipses. */
+.kids-reading.kids-preview-collapsed .kids-result-paragraphs p{font-size:12px;line-height:1.28;display:block;overflow:visible;white-space:normal;-webkit-line-clamp:unset}
 .kids-reading.kids-preview-collapsed .kids-topic-visual{max-height:168px;border-radius:22px}
 .kids-reading.kids-preview-collapsed .kids-topic-visual img{max-height:168px}
 .kids-reading.kids-preview-collapsed .kids-image-pending{min-height:110px;font-size:11px}
 .kids-reading.kids-preview-collapsed .kids-reading-card>button[aria-controls="kids-full-explanation"]{min-height:31px;padding:5px 12px;font-size:11px;margin:7px 0 4px}
-.kids-reading.kids-preview-collapsed .kids-next-adventure{grid-template-columns:75px minmax(0,1fr);margin:0 -5px}
-.kids-reading.kids-preview-collapsed .kids-next-adventure img{height:72px}
-.kids-reading.kids-preview-collapsed .kids-next-adventure button{min-height:59px;padding:6px 9px;border-width:3px;border-radius:22px;font-size:12px}
+.kids-reading.kids-preview-collapsed .kids-next-adventure{grid-template-columns:94px minmax(0,1fr);margin:0 -5px}
+.kids-reading.kids-preview-collapsed .kids-next-adventure img{height:102px}
+.kids-reading.kids-preview-collapsed .kids-next-adventure button{min-height:68px;padding:7px 10px;border-width:3px;border-radius:22px;font-size:12px}
 .kids-reading.kids-preview-collapsed .kids-related{margin:0;padding:7px 2px 0;flex-shrink:0}
 .kids-reading.kids-preview-collapsed .kids-related h2{font-size:14px;margin:0 0 5px}
 .kids-reading.kids-preview-collapsed .kids-related>div{gap:5px}
@@ -29,5 +30,7 @@
 .kids-reading.kids-preview-expanded{min-height:100svh;height:auto;overflow:visible}
 .kids-reading.kids-preview-expanded .kids-result-paragraphs p{display:block;overflow:visible}
 }
-@media(max-width:699px) and (max-height:650px){.kids-reading.kids-preview-collapsed .kids-result-title{margin:1px 0 5px}.kids-reading.kids-preview-collapsed .kids-opening{margin-bottom:5px}.kids-reading.kids-preview-collapsed .kids-topic-visual,.kids-reading.kids-preview-collapsed .kids-topic-visual img{max-height:145px}.kids-reading.kids-preview-collapsed .kids-next-adventure img{height:65px}.kids-reading.kids-preview-collapsed .kids-related button{min-height:43px}}
+@media(max-width:699px) and (max-height:650px){.kids-reading.kids-preview-collapsed .kids-result-title{margin:1px 0 5px}.kids-reading.kids-preview-collapsed .kids-opening{margin-bottom:5px}.kids-reading.kids-preview-collapsed .kids-topic-visual,.kids-reading.kids-preview-collapsed .kids-topic-visual img{max-height:145px}.kids-reading.kids-preview-collapsed .kids-next-adventure img{height:94px}.kids-reading.kids-preview-collapsed .kids-related button{min-height:43px}}
+/* On shorter displays, preserve all content rather than hiding it outside the viewport. */
+@media(max-width:699px) and (max-height:540px){.kids-reading.kids-preview-collapsed{height:auto;min-height:100svh;overflow:visible}.kids-reading.kids-preview-collapsed .kids-result-container{height:auto}}
 @media(max-width:340px){.kids-reading.kids-preview-collapsed{height:auto;min-height:100svh;overflow:visible}.kids-reading.kids-preview-collapsed .kids-explanation-layout{grid-template-columns:1fr}}
