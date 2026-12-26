@@ -29,7 +29,13 @@ export function relatedTopics(result: Reconstruction): string[] {
         .filter(Boolean),
     ),
   ];
-  const focus = concepts[0] ?? result.titulo;
+  const title = result.titulo.trim();
+  // An existing question must not be embedded inside another question.
+  // Use other real exploration examples when no concept metadata is available.
+  if (!concepts.length && /^[¿?]/.test(title)) {
+    return KIDS_TOPICS.map(t => t.question).filter(q => q.toLocaleLowerCase("es") !== title.toLocaleLowerCase("es")).slice(0, 3);
+  }
+  const focus = concepts[0] ?? title;
   return [
     `¿Cómo funciona ${focus}?`,
     `¿Dónde podemos observar ${concepts[1] ?? focus} en la vida cotidiana?`,
