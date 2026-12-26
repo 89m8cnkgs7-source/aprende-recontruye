@@ -1,8 +1,9 @@
-import "@/kids-result.css";
+import "@/kids-result-final.css";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, Copy, Download, Check } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useAprendeSession } from "@/lib/aprende-session";
+import { generateIllustration } from "@/lib/kids-illustration.functions";
 import { relatedTopics } from "@/lib/kids-topics";
 import { deliverFile } from "@/lib/download";
 import { pdfFileName } from "@/lib/reconstruction-pdf";
@@ -48,32 +49,41 @@ function brief(text:string) {
 // For unknown topics, show a neutral relationship diagram instead of a misleading image.
 function visualFor(title:string) {
   const t=title.toLocaleLowerCase("es");
-  if (/lluv|ciclo del agua|precipitaci|evaporaci/.test(t)) return {kind:"rain",icons:["☀️","☁️","🌧️"],caption:"El ciclo del agua"};
+  if (/lluev|llov|lluv|ciclo del agua|precipitaci|evaporaci/.test(t)) return {kind:"rain",icons:["☀️","☁️","🌧️"],caption:"El ciclo del agua"};
   if (/plant|semill|germina|árbol|arbol/.test(t)) return {kind:"steps",icons:["🌱","☀️","🌳"],caption:"Crecimiento de las plantas"};
   if (/cohete|propulsi|nave espacial/.test(t)) return {kind:"steps",icons:["🚀","🔥","🌍"],caption:"Movimiento de un cohete"};
   if (/coraz[oó]n|circulaci[oó]n|sangre/.test(t)) return {kind:"steps",icons:["❤️","🩸","🫀"],caption:"Circulación de la sangre"};
   if (/sol|estrella|luz solar/.test(t)) return {kind:"steps",icons:["☀️","✨","🌎"],caption:"Energía del Sol"};
   return {kind:"steps",icons:["🔎","⚙️","💡"],caption:"Relación entre las ideas"};
 }
-function TopicVisual({title,steps}:{title:string;steps:string[]}) {
-  const visual=visualFor(title);
-  return <figure className="kids-topic-visual" aria-label={`Ilustración conceptual: ${visual.caption}`}>
-    {visual.kind==="rain"?<img src="/assets/kids/water-cycle.svg" alt="El sol calienta el agua, el vapor forma nubes y la lluvia regresa a la Tierra" loading="lazy"/>:
-      <div className="kids-topic-scene" role="img" aria-label={`${visual.caption}: ${steps.join(', ')}`}>
-        {visual.icons.map((symbol,i)=><div className="kids-topic-stage" key={i}><span aria-hidden="true" className="kids-topic-symbol">{symbol}</span><span className="kids-topic-stage-label">{steps[i]||`Paso ${i+1}`}</span>{i<2&&<span aria-hidden="true" className="kids-topic-arrow">↓</span>}</div>)}
-      </div>}
+function TopicVisual({title,generated}:{title:string;generated:string|null}) {
+  return <figure className="kids-topic-visual" aria-label={`Ilustración educativa: ${title}`}>
+    {generated ? <img src={generated} alt={`Dibujo educativo de ${title}`} loading="lazy" /> :
+      <div className="kids-image-pending" role="status">Ilustración no disponible por ahora</div>}
   </figure>;
 }
 function Resultado() {
-  const {outcome,pdfFile,setPendingSearch,setQuery,setMode}=useAprendeSession();
+  const {outcome,pdfFile,query,mode,setPendingSearch,setQuery,setMode}=useAprendeSession();
   const navigate=Route.useNavigate();
   const [copied,setCopied]=useState(false);
   const [error,setError]=useState<string|null>(null);
   const [expanded,setExpanded]=useState(false);
+  const [generatedImage,setGeneratedImage]=useState<string|null>(null);
   useEffect(()=>{window.scrollTo({top:0});},[]);
   useEffect(()=>{if(!copied)return;const timer=setTimeout(()=>setCopied(false),2000);return()=>clearTimeout(timer);},[copied]);
+  useEffect(()=>{
+    let cancelled=false;
+    setGeneratedImage(null);
+    if(outcome){
+      const title=mode==="buscar" && query.trim()?query.trim():outcome.result.titulo;
+      const explanation=outcome.result.bloques.filter(b=>b.tipo!=="diagrama").map(b=>b.contenido).join(" ").slice(0,1200);
+      if(explanation.trim()) void generateIllustration({data:{title,explanation}}).then(image=>{if(!cancelled)setGeneratedImage(image);}).catch(()=>{});
+    }
+    return()=>{cancelled=true;};
+  },[outcome,mode,query]);
   if(!outcome)return <Navigate to="/" replace />;
   const result=outcome.result;
+  const displayQuestion=mode==="buscar" && query.trim()?query.trim():result.titulo.replace(/\s+/g," ").trim().slice(0,110);
   const topics=relatedTopics(result);
   const nextQuestion=topics[0]??result.titulo;
   const blocks:Block[]=result.bloques.filter(b=>b.contenido.trim());
@@ -85,12 +95,12 @@ function Resultado() {
   async function copyResult(){try{await navigator.clipboard.writeText([result.titulo,...result.bloques.map(b=>`${b.nombre}\n${b.contenido}`.trim())].join("\n\n"));setError(null);setCopied(true);}catch{setError("No se pudo copiar. Selecciona el texto y cópialo a mano.");}}
   return <main className="kids-reading min-h-screen"><div className="kids-result-container">
     <header className="kids-reading-header"><Link to="/" aria-label="ATRÁS" className="kids-result-back" title="ATRÁS"><ArrowLeft aria-hidden="true"/></Link><span className="kids-brand"><span aria-hidden="true">📖</span> APRENDE <span className="kids-word"><i>K</i><i>i</i><i>d</i><i>s</i></span></span><div className="kids-result-actions"><button type="button" onClick={copyResult} aria-label={copied?"Copiado":"Copiar explicación"} title={copied?"Copiado":"Copiar"}>{copied?<Check aria-hidden="true"/>:<Copy aria-hidden="true"/>}</button><button type="button" aria-label="Descargar PDF" title={pdfFile.status==="preparing"?"Preparando PDF...":"Descargar PDF"} disabled={pdfFile.status!=="ready"} aria-busy={pdfFile.status==="preparing"} onClick={()=>{if(pdfFile.status==="ready")void deliverFile(pdfFile.blob,pdfFileName(result.titulo));}}><Download aria-hidden="true"/></button></div></header>
-    <article aria-label="Reconstrucción" className="kids-article"><h1 className="kids-result-title">{result.titulo}</h1>{copied&&<p role="status" className="kids-result-notice">¡Copiado!</p>}{error&&<p role="alert" className="kids-result-notice">{error}</p>}{pdfFile.status==="failed"&&<p role="status" className="kids-result-notice">No se pudo preparar el PDF. Usa Copiar para llevarte el resultado.</p>}{outcome.truncated&&<p role="status" className="kids-result-notice">El contenido era muy largo: se reconstruyó solo la primera parte.</p>}
+    <article aria-label="Reconstrucción" className="kids-article"><h1 className="kids-result-title">{displayQuestion}</h1>{copied&&<p role="status" className="kids-result-notice">¡Copiado!</p>}{error&&<p role="alert" className="kids-result-notice">{error}</p>}{pdfFile.status==="failed"&&<p role="status" className="kids-result-notice">No se pudo preparar el PDF. Usa Copiar para llevarte el resultado.</p>}{outcome.truncated&&<p role="status" className="kids-result-notice">El contenido era muy largo: se reconstruyó solo la primera parte.</p>}
     <div className="kids-reading-card">
       {opening&&<p className="kids-opening">{renderEmphasis(opening,narrative[0]?.enfasis)}</p>}
       <div className="kids-explanation-layout"><div className="kids-steps">
         {groups.map((group,index)=><section className="kids-result-block" key={index}><h2 className="kids-section-title"><span className="kids-step-bubble" aria-hidden="true">{index+1}</span>{group[0]?.nombre.trim()||`Paso ${index+1}`}</h2><div className="kids-result-paragraphs">{group.map((block,i)=><p key={i}>{renderEmphasis(brief(block.contenido),block.enfasis)}</p>)}</div></section>)}
-      </div><TopicVisual title={result.titulo} steps={groups.map((group,i)=>group[0]?.nombre.trim()||`Paso ${i+1}`)}/></div>
+      </div><TopicVisual title={displayQuestion} generated={generatedImage}/></div>
       {blocks.some(b=>b.tipo==="diagrama")&&<p className="my-3 text-sm font-bold text-[#102b53]">El diagrama original está en la explicación completa.</p>}
       <button type="button" className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-violet-200 bg-violet-100 px-4 py-2 text-sm font-extrabold text-[#092e66] shadow-sm hover:bg-violet-200" aria-expanded={expanded} aria-controls="kids-full-explanation" onClick={()=>setExpanded(!expanded)}>{expanded?"Ocultar explicación completa":"Ver explicación completa"}<ChevronRight aria-hidden="true" className={`size-5 transition-transform ${expanded?"rotate-90":""}`}/></button>
       <div id="kids-full-explanation" hidden={!expanded} className="mt-5 border-t border-violet-200 pt-5">{expanded&&blocks.map((block,index)=><section className="kids-result-block" key={`${index}-${block.nombre}`}>{block.nombre.trim()&&<h2 className="kids-section-title">{block.nombre}</h2>}{block.tipo==="diagrama"?<pre className="kids-result-diagram" tabIndex={0}>{block.contenido}</pre>:<div className="kids-result-paragraphs">{block.contenido.trim().split(/\n\s*\n/).filter(Boolean).map((p,i)=><p key={i}>{renderEmphasis(p,block.enfasis)}</p>)}</div>}</section>)}</div>

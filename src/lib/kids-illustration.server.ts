@@ -29,7 +29,7 @@ export async function generateKidsIllustration(input: IllustrationInput): Promis
           headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             model,
-            prompt: `Educational illustration for children aged 7-11. Topic: ${title}. Scientific mechanism: ${explanation}. Show the actual objects and causal relationships visually, in a polished, colorful 3D cartoon diorama, gentle soft light, rounded forms, bright blue sky, premium children's educational book style. Vertical 4:5 composition, no text, no numbers, no logos, no lettering, no watermark, no people. Do not invent unrelated objects.`,
+            prompt: `Educational illustration for children aged 7-11. Topic: ${title}. Scientific mechanism: ${explanation}. Show the actual objects and causal relationships visually, as a clear, polished 2D educational drawing with simple colorful shapes, readable objects and arrows only when helpful. Vertical 4:5 composition, no text, no numbers, no logos, no lettering, no watermark, no people. Do not invent unrelated objects.`,
             n: 1,
             response_format: 'b64_json',
           }),

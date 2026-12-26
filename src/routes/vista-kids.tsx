@@ -1,6 +1,7 @@
-import "@/kids-result.css";
+import "@/kids-result-final.css";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight } from "lucide-react";
+import { useState } from "react";
 
 export const Route = createFileRoute("/vista-kids")({
   head: () => ({ meta: [{ title: "Vista de prueba — APRENDE Kids" }, { name: "robots", content: "noindex,nofollow" }] }),
@@ -14,6 +15,7 @@ const steps = [
 ];
 
 function VistaKids() {
+  const [expanded,setExpanded]=useState(false);
   if (!import.meta.env.DEV) return <Navigate to="/" replace />;
   return <main className="kids-reading min-h-screen"><div className="kids-result-container">
     <header className="kids-reading-header">
@@ -32,9 +34,11 @@ function VistaKids() {
           </section>)}</div>
           <figure className="kids-topic-visual"><img src="/assets/kids/water-cycle.svg" alt="Ciclo del agua: sol, evaporación, nubes y lluvia" /></figure>
         </div>
+        <button type="button" className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-violet-200 bg-violet-100 px-4 py-2 text-sm font-extrabold text-[#092e66] shadow-sm hover:bg-violet-200" aria-expanded={expanded} aria-controls="kids-full-explanation" onClick={()=>setExpanded(!expanded)}>{expanded?"Ocultar explicación completa":"Ver explicación completa"}<ChevronRight aria-hidden="true" className={`size-5 transition-transform ${expanded?"rotate-90":""}`}/></button>
+        <div id="kids-full-explanation" hidden={!expanded} className="mt-5 border-t border-violet-200 pt-5">{expanded&&<section className="kids-result-block"><h2 className="kids-section-title">El ciclo del agua</h2><div className="kids-result-paragraphs"><p>El calor del Sol evapora parte del agua de la superficie. El vapor asciende y, cuando se enfría, se condensa en pequeñas gotas que forman las nubes.</p><p>Cuando las gotas se unen, crecen y pesan lo suficiente, caen como lluvia. El agua regresa a ríos, lagos y mares, y el ciclo puede comenzar de nuevo.</p></div></section>}</div>
         <div className="kids-next-adventure"><img src="/assets/kids/kids-explorer-pointing.png" alt="Explorador de APRENDE Kids" width={1024} height={1536} /><div className="kids-preview-adventure">¿Quieres descubrir cómo se forman las nubes? <ChevronRight aria-hidden="true" /></div></div>
       </div>
-      <section className="kids-related" aria-label="Temas de ejemplo"><h2>También puedes explorar:</h2><div>{["El ciclo del agua", "¿Por qué calienta el Sol?", "¿A dónde va el agua de la lluvia?"].map((text) => <span className="kids-preview-topic" key={text}>{text}</span>)}</div></section>
+      <section className="kids-related" aria-label="Temas de ejemplo"><h2>También puedes explorar:</h2><div>{[{icon:"☁️",text:"El ciclo del agua"},{icon:"☀️",text:"¿Por qué calienta el Sol?"},{icon:"🌱",text:"¿A dónde va el agua de la lluvia?"}].map(({icon,text}) => <span className="kids-preview-topic" key={text}><span aria-hidden="true">{icon}</span> {text}</span>)}</div></section>
     </article>
   </div></main>;
 }

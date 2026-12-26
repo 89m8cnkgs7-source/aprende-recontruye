@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ResultadoRouteImport } from './routes/resultado'
+import { Route as VistaKidsRouteImport } from './routes/vista-kids'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const ResultadoRoute = ResultadoRouteImport.update({
   path: '/resultado',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VistaKidsRoute = VistaKidsRouteImport.update({
+  id: '/vista-kids',
+  path: '/vista-kids',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/resultado': typeof ResultadoRoute
+  '/vista-kids': typeof VistaKidsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/resultado': typeof ResultadoRoute
+  '/vista-kids': typeof VistaKidsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/resultado': typeof ResultadoRoute
+  '/vista-kids': typeof VistaKidsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/resultado'
+  fullPaths: '/' | '/resultado' | '/vista-kids'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/resultado'
-  id: '__root__' | '/' | '/resultado'
+  to: '/' | '/resultado' | '/vista-kids'
+  id: '__root__' | '/' | '/resultado' | '/vista-kids'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ResultadoRoute: typeof ResultadoRoute
+  VistaKidsRoute: typeof VistaKidsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResultadoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vista-kids': {
+      id: '/vista-kids'
+      path: '/vista-kids'
+      fullPath: '/vista-kids'
+      preLoaderRoute: typeof VistaKidsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ResultadoRoute: ResultadoRoute,
+  VistaKidsRoute: VistaKidsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
