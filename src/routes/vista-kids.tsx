@@ -1,6 +1,7 @@
 import "@/kids-result-final.css";
 import "@/kids-preview-fit.css";
 import "@/kids-explorer-bubble.css";
+import "@/kids-explorer-cta.css";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
@@ -23,7 +24,7 @@ return <main className={`kids-reading min-h-screen ${expanded?"kids-preview-expa
 <div className="kids-reading-card"><p className="kids-opening">{example.opening}</p><div className="kids-explanation-layout"><div className="kids-steps">{example.steps.map((step,index)=><section className="kids-result-block" key={step.title}><h2 className="kids-section-title"><span className="kids-step-bubble" aria-hidden="true">{index+1}</span>{step.title}</h2><div className="kids-result-paragraphs"><p>{step.body}</p></div></section>)}</div>{example.image?<figure className="kids-topic-visual"><img src={example.image} alt="Ciclo del agua: evaporación, nubes y lluvia"/></figure>:<p className="kids-image-pending">Este ejemplo no tiene ilustración preparada.</p>}</div>
 <button type="button" aria-expanded={expanded} aria-controls="kids-full-explanation" onClick={()=>setExpanded(!expanded)}>{expanded?"Ocultar explicación completa":"Ver explicación completa"}<ChevronRight aria-hidden="true"/></button>
 <div id="kids-full-explanation" hidden={!expanded} className="mt-5 border-t border-violet-200 pt-5">{expanded&&<section className="kids-result-block"><h2 className="kids-section-title">Para comprender mejor</h2><div className="kids-result-paragraphs"><p>{example.full}</p></div></section>}</div>
-<div className="kids-next-adventure"><img src="/assets/kids/kids-explorer-pointing.png" alt="Explorador de APRENDE Kids" width={1024} height={1536}/><div className="kids-explorer-speech">¡Cada pregunta nos ayuda a descubrir algo nuevo!</div></div></div>
+<div className="kids-next-adventure"><img src="/assets/kids/kids-explorer-pointing.png" alt="Explorador de APRENDE Kids" width={1024} height={1536}/><button type="button" className="kids-preview-adventure" onClick={()=>choose(1)}>¿Quieres descubrir cómo se forman las nubes? <ChevronRight aria-hidden="true"/></button></div></div>
 <section className="kids-related" aria-label="Temas de ejemplo"><h2>También puedes explorar:</h2><div>{[{icon:"☁️",text:"El ciclo del agua",index:0},{icon:"☀️",text:"¿Por qué calienta el Sol?",index:2},{icon:"🌱",text:"¿A dónde va el agua de la lluvia?",index:3}].map(item=><button type="button" className="kids-preview-topic" key={item.text} onClick={()=>choose(item.index)}><span aria-hidden="true">{item.icon}</span>{item.text}</button>)}</div></section>
 <p className="kids-result-notice" role="note">Vista local con ejemplos preparados. No genera respuestas ni imágenes mediante IA.</p></article></div></main>;
 }
