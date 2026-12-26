@@ -1,0 +1,7 @@
+/* Ajuste aislado de la pareja explorador/globo. Se carga después del diseño base. */
+@media (max-width: 500px) {
+  .kids-home { position: relative; }
+  .kids-welcome { position: relative; align-items: flex-start; justify-content: flex-end; padding-top: 0; }
+  .kids-world { top: clamp(90px, 13svh, 112px); left: 7%; width: 49%; height: clamp(220px, 34svh, 280px); object-fit: contain; object-position: center top; }
+  .kids-welcome p { position: relative; z-index: 2; width: 43%; margin-right: 3%; margin-top: 16px; padding: 14px 10px; transform: translateX(-20px); font-size: clamp(15px, 4.1vw, 19px); line-height: 1.12; }
+}
