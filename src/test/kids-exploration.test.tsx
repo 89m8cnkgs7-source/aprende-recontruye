@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { fireEvent, render, screen, waitFor, cleanup } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { routeTree } from "@/routeTree.gen";
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock("@tanstack/react-start", async (importOriginal) => ({
@@ -13,9 +13,13 @@ vi.mock("@/lib/reconstruction-pdf", () => ({
   buildReconstructionPdf: () => Promise.resolve(new Blob(["pdf"])),
   pdfFileName: () => "resultado.pdf",
 }));
+beforeEach(() => {
+  window.sessionStorage.removeItem("aprende-kids-home-examples-v1");
+});
 afterEach(() => {
   cleanup();
   request.mockReset();
+  window.sessionStorage.removeItem("aprende-kids-home-examples-v1");
 });
 const answer = {
   ok: true,
