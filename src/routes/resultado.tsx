@@ -1,4 +1,4 @@
-import "@/kids-result.css";
+﻿import "@/kids-result.css";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, Copy, Download, Check } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/resultado")({
 });
 
 type Emphasis = { texto: string; peso: "medium" | "semibold" | "bold" };
-type Block = { nombre: string; contenido: string; tipo?: string; enfasis?: Emphasis[] };
+type Block = { nombre: string; contenido: string; tipo?: string; enfasis?: Emphasis[] | undefined };
 
 function renderEmphasis(text: string, emphasis?: Emphasis[]): ReactNode {
   if (!emphasis?.length) return text;
@@ -78,3 +78,4 @@ function Resultado() {
       <div className="kids-next-adventure"><img src="/assets/kids/kids-explorer-pointing.png" alt="Tu compañero explorador" width={1024} height={1536} loading="lazy"/><button type="button" onClick={()=>explore(nextQuestion)}><span>¿Seguimos explorando? <strong>{nextQuestion}</strong></span><ChevronRight aria-hidden="true"/></button></div>
     </div><section className="kids-related" aria-label="También puedes explorar"><h2>También puedes explorar:</h2><div>{topics.map((question,i)=><button type="button" key={question} onClick={()=>explore(question)}><span aria-hidden="true">{["☁️","☀️","🌱"][i%3]}</span>{question}</button>)}</div></section></article></div></main>;
 }
+
