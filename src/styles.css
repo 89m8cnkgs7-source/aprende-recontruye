@@ -529,33 +529,6 @@ a:focus-visible {
     min-height: 120px;
   }
 }
-/* Keep the illustrated character clear of the logo and the examples within reach. */
-.kids-world {
-  top: 60px;
-  height: 620px;
-  object-fit: fill;
-}
-.kids-welcome {
-  height: 180px;
-}
-.kids-home-content {
-  padding-bottom: 20px;
-}
-.kids-examples button {
-  min-height: 94px;
-}
-@media (min-width: 700px) {
-  .kids-world {
-    height: 950px;
-    top: 65px;
-  }
-  .kids-home {
-    min-height: 1000px;
-  }
-  .kids-welcome {
-    height: 310px;
-  }
-}
 .kids-reading-card {
   counter-reset: kids-step;
 }
@@ -577,6 +550,7 @@ a:focus-visible {
 .kids-reading .kids-article > p {
   color: var(--kids-ink);
 }
+
 
 
 

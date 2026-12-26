@@ -1,4 +1,4 @@
-/* APRENDE Kids visual refinements. Functional result-page selectors are preserved. */
+﻿/* APRENDE Kids visual refinements. Functional result-page selectors are preserved. */
 .kids-home { width: 100%; max-width: none; min-height: 100svh; margin: 0; background: radial-gradient(circle at 55% 32%, #228ce2 0%, #0862b4 48%, #06447e 75%, #052e61 100%); overflow-x: clip; }
 .kids-home-content { position: relative; box-sizing: border-box; width: 100%; max-width: 560px; margin-inline: auto; padding: 26px 25px 30px; }
 .kids-brand { font-size: clamp(25px, 5.8vw, 34px); letter-spacing: -1px; text-shadow: 0 2px 6px #002b6090; }
@@ -56,3 +56,34 @@
   .kids-examples button > span { font-size: 24px; margin-bottom: 2px; }
 }
 @media (max-width: 370px) { .kids-home-content { padding-inline: 15px; } .kids-examples button { min-height: 72px; } }
+/* Composición única: explorador y su comentario */
+.kids-home .kids-world {
+  position: absolute;
+  inset: auto;
+  top: 75px;
+  left: max(2%, calc(50% - 260px));
+  width: min(46%, 245px);
+  height: 220px;
+  object-fit: contain;
+  object-position: center top;
+  mask-image: none;
+  -webkit-mask-image: none;
+  z-index: -1;
+}
+
+.kids-welcome p {
+  transform: translateX(-38px);
+}
+
+@media (max-width: 500px) {
+  .kids-home .kids-world {
+    top: 65px;
+    left: 4%;
+    width: 49%;
+    height: 220px;
+  }
+
+  .kids-welcome p {
+    transform: translateX(-22px);
+  }
+}
