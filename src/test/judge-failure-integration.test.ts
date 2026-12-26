@@ -4,27 +4,31 @@ import { reconstructSource } from "@/lib/reconstruct.server";
 const originalKey = process.env["OPENROUTER_API_KEY"];
 const plan = {
   objetivo: "Explicar cómo funciona una órbita",
-  requisitos: [{
-    id: "orbita",
-    descripcion: "Explicar cómo la gravedad y la velocidad tangencial producen una órbita.",
-    tipo: "mecanismo",
-    obligatorio: true,
-  }],
+  requisitos: [
+    {
+      id: "orbita",
+      descripcion: "Explicar cómo la gravedad y la velocidad tangencial producen una órbita.",
+      tipo: "mecanismo",
+      obligatorio: true,
+    },
+  ],
 };
 const explanation = {
   titulo: "Cómo funciona una órbita",
-  bloques: [{
-    nombre: "Órbita",
-    tipo: "texto",
-    contenido:
-      "La gravedad acelera al satélite hacia la Tierra. " +
-      "Al mismo tiempo, el satélite tiene velocidad tangencial. " +
-      "Por eso, mientras cae, avanza lateralmente. " +
-      "Con una velocidad adecuada, su trayectoria curva acompaña la curvatura terrestre " +
-      "y continúa en caída libre sin alcanzar la superficie.",
-    relaciones: ["gravedad y órbita"],
-    secuencias: ["movimiento orbital"],
-  }],
+  bloques: [
+    {
+      nombre: "Órbita",
+      tipo: "texto",
+      contenido:
+        "La gravedad acelera al satélite hacia la Tierra. " +
+        "Al mismo tiempo, el satélite tiene velocidad tangencial. " +
+        "Por eso, mientras cae, avanza lateralmente. " +
+        "Con una velocidad adecuada, su trayectoria curva acompaña la curvatura terrestre " +
+        "y continúa en caída libre sin alcanzar la superficie.",
+      relaciones: ["gravedad y órbita"],
+      secuencias: ["movimiento orbital"],
+    },
+  ],
 };
 function sse(content: string): Response {
   const event = `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`;
@@ -40,7 +44,8 @@ afterEach(() => {
 describe("reconstruction without blocking external judge (mock transport)", () => {
   it("keeps ARC and releases locally valid content without a third request", async () => {
     process.env["OPENROUTER_API_KEY"] = "test-only-not-a-real-key";
-    const transport = vi.fn()
+    const transport = vi
+      .fn()
       .mockResolvedValueOnce(sse(JSON.stringify(plan)))
       .mockResolvedValueOnce(sse(JSON.stringify(explanation)));
     vi.stubGlobal("fetch", transport);
@@ -53,7 +58,8 @@ describe("reconstruction without blocking external judge (mock transport)", () =
 
   it("rejects invalid generated JSON without invoking a judge", async () => {
     process.env["OPENROUTER_API_KEY"] = "test-only-not-a-real-key";
-    const transport = vi.fn()
+    const transport = vi
+      .fn()
       .mockResolvedValueOnce(sse(JSON.stringify(plan)))
       .mockResolvedValueOnce(sse("invalid JSON"));
     vi.stubGlobal("fetch", transport);
