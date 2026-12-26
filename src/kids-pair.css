@@ -1,7 +1,28 @@
-/* Ajuste aislado de la pareja explorador/globo. Se carga después del diseño base. */
+/* Una sola referencia espacial para el explorador y su globo.
+   Se carga despues de los estilos generales. */
 @media (max-width: 500px) {
   .kids-home { position: relative; }
-  .kids-welcome { position: relative; align-items: flex-start; justify-content: flex-end; padding-top: 0; }
-  .kids-world { top: clamp(90px, 13svh, 112px); left: 7%; width: 49%; height: clamp(220px, 34svh, 280px); object-fit: contain; object-position: center top; }
-  .kids-welcome p { position: relative; z-index: 2; width: 43%; margin-right: 3%; margin-top: 16px; padding: 14px 10px; transform: translateX(-20px); font-size: clamp(15px, 4.1vw, 19px); line-height: 1.12; }
+  .kids-welcome { position: static; padding: 0; height: auto; min-height: 0; }
+  .kids-world {
+    position: absolute;
+    top: clamp(90px, 13svh, 112px);
+    left: 6%;
+    width: 50%;
+    height: clamp(215px, 33svh, 280px);
+    object-fit: contain;
+    object-position: center top;
+  }
+  .kids-welcome p {
+    position: absolute;
+    top: clamp(112px, 15svh, 138px);
+    right: 5%;
+    width: 43%;
+    margin: 0;
+    padding: 13px 9px;
+    transform: none;
+    font-size: clamp(15px, 4vw, 18px);
+    line-height: 1.12;
+    text-align: center;
+    z-index: 2;
+  }
 }
