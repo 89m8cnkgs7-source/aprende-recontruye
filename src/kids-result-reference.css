@@ -1,0 +1,22 @@
+/* Reference composition. Scoped to the Kids result only. */
+.kids-reading .kids-result-container{max-width:900px;padding:18px 20px 36px}
+.kids-reading .kids-reading-header{margin-bottom:4px}
+.kids-reading .kids-result-title{font-size:clamp(32px,4.6vw,46px);line-height:1.12;margin:12px 0 22px}
+.kids-reading .kids-reading-card{padding:26px 26px 0;border-radius:36px;background:linear-gradient(150deg,#fff 0%,#fbfaff 68%,#f2edff 100%);overflow:hidden}
+.kids-reading .kids-opening{font-size:clamp(20px,2.8vw,25px);max-width:55%;margin:0 0 20px;line-height:1.25}
+.kids-reading .kids-explanation-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.kids-reading .kids-result-block{margin-bottom:23px}
+.kids-reading .kids-section-title{font-size:clamp(17px,2.1vw,20px);line-height:1.24;gap:9px}
+.kids-reading .kids-result-paragraphs p{font-size:clamp(16px,1.9vw,19px);line-height:1.4}
+.kids-reading .kids-step-bubble{flex-basis:28px;width:28px;height:28px}
+.kids-reading .kids-topic-visual{border-radius:80px 36px 48px 70px;align-self:stretch;box-shadow:none}
+.kids-reading .kids-topic-visual img{aspect-ratio:4/5;object-fit:cover}
+.kids-reading .kids-next-adventure{grid-template-columns:minmax(120px,26%) minmax(0,1fr);align-items:end;margin:8px -14px -2px;padding:0;gap:0}
+.kids-reading .kids-next-adventure img{height:185px;position:relative;z-index:1;object-position:bottom}
+.kids-reading .kids-next-adventure button,.kids-reading .kids-preview-adventure{min-width:0;min-height:112px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border:7px solid #fff;border-radius:50px;background:linear-gradient(110deg,#dce6ff,#e9d6ff);box-shadow:0 7px 16px #7e70c542;color:#102344;font-size:clamp(17px,2vw,21px);font-weight:850;text-align:left;line-height:1.25}
+.kids-reading .kids-preview-adventure svg{flex:none;width:26px}
+.kids-reading .kids-related{padding:12px 8px 22px}
+.kids-reading .kids-related>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kids-reading .kids-related button,.kids-reading .kids-preview-topic{display:flex;align-items:center;justify-content:center;min-height:65px;padding:12px 14px;border:1px solid #fff;border-radius:999px;background:linear-gradient(160deg,#fff,#eeeaff);box-shadow:0 5px 12px #173f8630;color:#102344;font-size:clamp(13px,1.5vw,16px);font-weight:800;text-align:center;line-height:1.2}
+@media(max-width:699px){.kids-reading .kids-result-container{padding:12px 10px 28px}.kids-reading .kids-reading-card{padding:18px 14px 0;border-radius:28px}.kids-reading .kids-opening{max-width:none;font-size:19px}.kids-reading .kids-explanation-layout{grid-template-columns:minmax(0,1fr) minmax(0,.94fr);gap:10px}.kids-reading .kids-section-title{font-size:14px;gap:5px}.kids-reading .kids-step-bubble{flex-basis:22px;width:22px;height:22px;font-size:12px}.kids-reading .kids-result-paragraphs p{font-size:13px;line-height:1.35}.kids-reading .kids-result-block{margin-bottom:13px}.kids-reading .kids-topic-visual{border-radius:38px 18px 28px 38px}.kids-reading .kids-next-adventure{grid-template-columns:25% minmax(0,1fr);margin:8px -7px 0}.kids-reading .kids-next-adventure img{height:120px}.kids-reading .kids-next-adventure button,.kids-reading .kids-preview-adventure{min-height:85px;padding:10px;border-width:4px;border-radius:28px;font-size:13px}.kids-reading .kids-related>div{gap:5px}.kids-reading .kids-related button,.kids-reading .kids-preview-topic{min-height:52px;padding:7px 5px;font-size:11px}.kids-reading .kids-related h2{font-size:17px}}
+@media(max-width:359px){.kids-reading .kids-explanation-layout{grid-template-columns:1fr}.kids-reading .kids-topic-visual{max-width:260px;margin:auto}.kids-reading .kids-related>div{grid-template-columns:1fr}}
