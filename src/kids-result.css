@@ -1,6 +1,6 @@
-/* Scoped result page design; home remains unchanged. */
-.kids-reading { min-height:100svh; overflow-x:clip; background:linear-gradient(180deg,var(--background),var(--kids-sky) 32%,var(--kids-lilac) 78%,var(--card)); }
-.kids-result-container { box-sizing:border-box; width:100%; max-width:850px; margin:auto; padding:18px 14px 36px; }
+/* Result-only layout, isolated from the Kids home page. */
+.kids-reading { min-height:100svh; overflow-x:clip; background:linear-gradient(180deg,var(--background) 0%,var(--kids-sky) 33%,var(--kids-lilac) 77%,var(--card) 100%); }
+.kids-result-container { box-sizing:border-box; width:100%; max-width:850px; margin-inline:auto; padding:18px 14px 36px; }
 .kids-reading .kids-reading-header { display:grid; grid-template-columns:42px minmax(0,1fr) 86px; gap:4px; align-items:center; margin-bottom:16px; }
 .kids-reading .kids-brand { min-width:0; justify-content:center; gap:3px; white-space:nowrap; font-size:clamp(16px,4.6vw,29px); letter-spacing:-.6px; }
 .kids-reading .kids-brand > span:first-child { font-size:clamp(20px,5vw,32px); }
@@ -32,5 +32,6 @@
 .kids-reading .kids-related > div { display:flex; flex-wrap:wrap; gap:9px; min-width:0; }
 .kids-reading .kids-related button { min-height:42px; min-width:0; max-width:100%; display:inline-flex; align-items:center; gap:6px; padding:9px 12px; border:1px solid var(--card); border-radius:999px; background:linear-gradient(160deg,var(--card),color-mix(in oklab,var(--kids-lilac) 38%,var(--card))); color:var(--foreground); text-align:left; overflow-wrap:anywhere; font-size:clamp(12px,3vw,14px); font-weight:800; box-shadow:0 4px 12px color-mix(in oklab,var(--background) 16%,transparent); }
 .kids-reading .kids-related button > span { display:inline; font-size:18px; margin:0; flex-shrink:0; }
-@media(max-width:600px) { .kids-result-container { padding-inline:10px; } .kids-reading .kids-reading-card { padding:19px; border-radius:30px; } .kids-reading .kids-result-paragraphs p { font-size:17px; } .kids-reading .kids-next-adventure { grid-template-columns:100px minmax(0,1fr); } .kids-reading .kids-next-adventure img { height:145px; } }
+/* Reference: a wide card with the illustration stacked on small screens, not two cramped columns. */
+@media(max-width:699px) { .kids-result-container { max-width:100%; padding:14px 10px 30px; } .kids-reading .kids-reading-card { padding:20px 18px; border-radius:32px; } .kids-reading .kids-reading-card > .grid { grid-template-columns:minmax(0,1fr); gap:16px; } .kids-reading .kids-reading-card figure { max-width:100%; width:100%; margin:0; } .kids-reading .kids-result-paragraphs p { font-size:17px; line-height:1.45; } .kids-reading .kids-next-adventure { grid-template-columns:100px minmax(0,1fr); } .kids-reading .kids-next-adventure img { height:145px; } }
 @media(max-width:390px) { .kids-reading .kids-reading-header { grid-template-columns:38px minmax(0,1fr) 80px; gap:2px; } .kids-result-back,.kids-result-actions button { width:37px; } .kids-reading .kids-brand { font-size:16px; } .kids-reading .kids-brand > span:first-child { font-size:20px; } .kids-reading .kids-next-adventure { grid-template-columns:86px minmax(0,1fr); } .kids-reading .kids-next-adventure img { height:130px; } }
