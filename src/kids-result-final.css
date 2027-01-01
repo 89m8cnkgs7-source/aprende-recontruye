@@ -501,3 +501,24 @@
     font-size: 14px;
   }
 }
+
+/* APRENDE Kids: fondo continuo en resultados */
+.kids-reading {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    #173f7b 0%,
+    #3978b8 65%,
+    #eee9ff 100%
+  );
+}
+
+.kids-reading::before {
+  z-index: 0;
+  pointer-events: none;
+}
+
+.kids-reading > * {
+  position: relative;
+  z-index: 1;
+}

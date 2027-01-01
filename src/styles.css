@@ -431,3 +431,9 @@ a:focus-visible {
     min-height: 120px;
   }
 }
+
+/* APRENDE Kids: fondo base para Safari iOS */
+html, body {
+  min-height: 100%;
+  background-color: #173f7b;
+}
