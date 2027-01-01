@@ -523,42 +523,7 @@
   z-index: 1;
 }
 
-/* APRENDE KIDS READING RESTORE START */
-
-.kids-reading {
-  --kids-reading-ink: #18304f;
-  --kids-reading-line: 1.72;
-}
-
-.kids-reading .kids-result-paragraphs p {
-  font-family: "DejaVu Sans", "Arial", sans-serif;
-  color: var(--kids-reading-ink);
-  font-size: clamp(1rem, 1.5vw, 1.16rem);
-  line-height: var(--kids-reading-line);
-  letter-spacing: 0.005em;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.kids-reading .kids-opening {
-  font-family: "DejaVu Sans", "Arial", sans-serif;
-  font-size: clamp(1.13rem, 2vw, 1.38rem);
-  line-height: 1.65;
-  font-weight: 500;
-}
-
-.kids-reading .kids-section-title {
-  font-family: "Fredoka", "DejaVu Sans", sans-serif;
-  line-height: 1.3;
-}
-
-.kids-reading .kids-result-block {
-  margin-block-end: 1.5rem;
-}
-
-/* APRENDE KIDS READING RESTORE END */
-
-/* KIDS READING FINAL START */
+/* APRENDE KIDS READING CONSOLIDATED */
 
 .kids-reading .kids-result-title,
 .kids-reading .kids-section-title {
@@ -645,4 +610,4 @@
   }
 }
 
-/* KIDS READING FINAL END */
+/* APRENDE KIDS READING CONSOLIDATED END */
