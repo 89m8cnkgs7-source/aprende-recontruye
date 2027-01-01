@@ -1,4 +1,4 @@
-﻿import "@/kids-result-final.css";
+import "@/kids-result-final.css";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, Copy, Download, Check } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
