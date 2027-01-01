@@ -74,7 +74,7 @@ export async function reconstructKidsSource(source: string): Promise<Reconstruct
   const timer = setTimeout(() => controller.abort(), 90000);
   let stage: "request" | "response-json" | "validation" = "request";
   try {
-    const response = await fetch("https://<scrubbed-url-domain>/api/v1/chat/completions", {
+    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST", signal: controller.signal,
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ models, stream: false, reasoning: { enabled: false }, max_tokens: 6000, messages: [
@@ -114,4 +114,5 @@ export async function reconstructKidsSource(source: string): Promise<Reconstruct
     return { ok: false, error: controller.signal.aborted ? "La generación superó los 90 segundos." : `Falló la conexión con OpenRouter (etapa: ${stage}).` };
   } finally { clearTimeout(timer); }
 }
+
 
