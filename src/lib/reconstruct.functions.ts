@@ -2,10 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { reconstructSource } from "./reconstruct.server";
-import type { ReconstructResult } from "./reconstruct.shared";
+import { MAX_INPUT_CHARS, type ReconstructResult } from "./reconstruct.shared";
 
 export const reconstructionInputSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("text"), text: z.string().trim().min(1).max(400_000) }),
+  z.object({ kind: z.literal("text"), text: z.string().trim().min(1).max(MAX_INPUT_CHARS) }),
   z.object({ kind: z.literal("search"), query: z.string().trim().min(1).max(500) }),
 ]);
 

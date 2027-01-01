@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { checkPublicUrl } from "@/lib/reconstruct.shared";
 
 describe("checkPublicUrl", () => {

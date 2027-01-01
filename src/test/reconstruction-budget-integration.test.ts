@@ -1,4 +1,4 @@
-﻿import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { reconstructSource } from "@/lib/reconstruct.server";
 
 const originalKey = process.env["OPENROUTER_API_KEY"];

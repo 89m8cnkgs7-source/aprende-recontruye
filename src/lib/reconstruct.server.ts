@@ -120,6 +120,13 @@ const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 // Modelo gratuito reportado como activo; verificar disponibilidad antes de produccion; conviene configurar otro sin razonamiento largo cuando este disponible.
 const MODELS = ["nvidia/nemotron-3.5-super-vl:free"];
+function configuredModels() {
+  const envModels = process.env["OPENROUTER_MODELS"]
+    ?.split(",")
+    .map((model) => model.trim())
+    .filter(Boolean);
+  return envModels?.length ? envModels : MODELS;
+}
 const JUDGE_TIMEOUT_MS = 75_000;
 
 const ARC_PLAN_RESPONSE_FORMAT = {
@@ -349,7 +356,9 @@ async function completeWithOpenRouter(
       },
       signal: controller.signal,
       body: JSON.stringify({
-        models: MODELS,
+        // OpenRouter tries the ordered models automatically when one returns
+        // 404, 429 or a 5xx response.
+        models: configuredModels(),
         stream: true,
         messages: [
           {
@@ -769,7 +778,7 @@ export async function reconstructSource(source: string): Promise<ReconstructResu
       if (error.status === 429) {
         return {
           ok: false,
-          error: "Hay demasiadas solicitudes ahora mismo. Espera un momento.",
+          error: "Se alcanzó el límite diario de solicitudes. Inténtalo de nuevo mañana.",
         };
       }
 
@@ -777,6 +786,14 @@ export async function reconstructSource(source: string): Promise<ReconstructResu
         return {
           ok: false,
           error: "La reconstrucción tardó demasiado. Inténtalo de nuevo.",
+        };
+      }
+
+      if (error.status >= 500 && error.status <= 599) {
+        return {
+          ok: false,
+          error:
+            "El servicio está temporalmente no disponible. Inténtalo de nuevo en unos minutos.",
         };
       }
 

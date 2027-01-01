@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Entrada aceptada por la UI y el servidor. El servidor recorta después a
+// MAX_SOURCE_CHARS para mantener el presupuesto de reconstrucción.
+export const MAX_INPUT_CHARS = 400_000;
 export const MAX_SOURCE_CHARS = 60_000;
 
 const emphasisSchema = z.object({

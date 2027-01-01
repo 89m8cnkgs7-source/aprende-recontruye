@@ -1,4 +1,4 @@
-﻿import type { ComprehensionPlan, SemanticAssessment, Reconstruction } from "./reconstruct.shared";
+import type { ComprehensionPlan, SemanticAssessment, Reconstruction } from "./reconstruct.shared";
 export type SemanticVerdict = "cumplido" | "incumplido" | "indeterminado";
 export type FactualDefect = {
   severity: "critica" | "relevante" | "menor";
