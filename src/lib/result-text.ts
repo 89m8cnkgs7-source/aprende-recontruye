@@ -1,6 +1,6 @@
 import type { Reconstruction } from "./reconstruct.shared";
 
-type Emphasis = { texto: string; peso: "medium" | "semibold" | "bold" };
+export type Emphasis = { texto: string; peso: "medium" | "semibold" | "bold" };
 type Block = {
   nombre: string;
   contenido: string;
@@ -10,6 +10,7 @@ type Block = {
 export type ResultSummaryStep = {
   title: string;
   paragraphs: string[];
+  paragraphEmphasis?: Array<Emphasis[] | undefined>;
 };
 
 function brief(text: string): string {
@@ -31,11 +32,14 @@ export function buildResultSummary(result: Reconstruction, opening: string): Res
     first && opening && first.contenido.trim().startsWith(opening)
       ? first.contenido.trim().slice(opening.length).trim()
       : (first?.contenido ?? "");
-  const paragraphs = narrative.flatMap((block, index) => {
+  const items = narrative.flatMap((block, index) => {
     const content = index === 0 ? cleanFirst : block.contenido;
     const text = brief(content);
-    return text ? [text] : [];
+    if (!text) return [];
+    const emphasis = block.enfasis?.filter((item) => text.includes(item.texto));
+    return [{ text, emphasis }];
   });
+  const paragraphs = items.map((item) => item.text);
   const steps: ResultSummaryStep[] = [];
   const groupSize = Math.max(1, Math.ceil(paragraphs.length / 3));
   for (let index = 0; index < paragraphs.length; index += groupSize) {
@@ -43,6 +47,9 @@ export function buildResultSummary(result: Reconstruction, opening: string): Res
     steps.push({
       title: block?.nombre.trim() || `Paso ${steps.length + 1}`,
       paragraphs: paragraphs.slice(index, index + groupSize),
+      paragraphEmphasis: items
+        .slice(index, index + groupSize)
+        .map((item) => (item.emphasis?.length ? item.emphasis : undefined)),
     });
   }
   return steps;

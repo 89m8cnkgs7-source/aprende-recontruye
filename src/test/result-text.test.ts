@@ -8,6 +8,10 @@ const result = {
       nombre: "Cómo empieza",
       tipo: "texto" as const,
       contenido: "El Sol calienta el agua. Después se evapora.",
+      enfasis: [
+        { texto: "El Sol", peso: "bold" as const },
+        { texto: "se evapora", peso: "semibold" as const },
+      ],
     },
     {
       nombre: "Alcance e incertidumbres",
@@ -18,6 +22,7 @@ const result = {
       nombre: "La caída",
       tipo: "texto" as const,
       contenido: "El vapor se enfría y cae como lluvia.",
+      enfasis: [{ texto: "lluvia", peso: "bold" as const }],
     },
   ],
 };
@@ -40,5 +45,15 @@ describe("result summary and copied text", () => {
     expect(text.indexOf("Paso 1")).toBeLessThan(text.indexOf("Explicación completa"));
     expect(text).toContain("Explicación completa");
     expect(text).toContain("Este cierre meta no debe aparecer en el resumen.");
+  });
+
+  it("keeps emphasis aligned with summary paragraphs after opening removal", () => {
+    const summary = buildResultSummary(result, "El Sol calienta el agua.");
+    expect(summary[0]?.paragraphs[0]).toBe("Después se evapora.");
+    expect(summary[0]?.paragraphEmphasis?.[0]).toEqual([{ texto: "se evapora", peso: "semibold" }]);
+    expect(summary.flatMap((step) => step.paragraphEmphasis ?? []).flat()).not.toContain(
+      expect.objectContaining({ texto: "El Sol" }),
+    );
+    expect(summary.flatMap((step) => step.paragraphs).join(" ")).not.toContain("Este cierre meta");
   });
 });

@@ -3,7 +3,7 @@
   min-height: 100svh;
   overflow-x: clip;
   background: linear-gradient(180deg, #073b79, #1268b9 42%, #ddd7ff 84%, #f6f4ff);
-  font-family: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  font-family: "Nunito", ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
 }
 .kids-reading .kids-result-container {
   box-sizing: border-box;
@@ -83,8 +83,8 @@
 .kids-reading .kids-opening {
   margin: 0 0 18px;
   color: #101b32;
-  font-size: clamp(20px, 2.5vw, 25px);
-  line-height: 1.3;
+  font-size: clamp(21px, 2.6vw, 26px);
+  line-height: 1.35;
   font-weight: 900;
 }
 .kids-reading .kids-explanation-layout {
@@ -111,7 +111,7 @@
   padding: 0;
   border: 0;
   color: #102344;
-  font-size: clamp(17px, 2vw, 20px);
+  font-size: clamp(19px, 2.2vw, 22px);
   line-height: 1.3;
   font-weight: 850;
 }
@@ -121,13 +121,13 @@
 .kids-reading .kids-step-bubble {
   display: grid;
   place-items: center;
-  flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: #14579d;
   color: white;
-  font-size: 14px;
+  font-size: 15px;
 }
 .kids-reading .kids-result-paragraphs {
   display: grid;
@@ -137,9 +137,9 @@
 .kids-reading .kids-result-paragraphs p {
   margin: 0;
   color: #16233a;
-  font-size: clamp(16px, 1.7vw, 19px);
-  font-weight: 550;
-  line-height: 1.45;
+  font-size: clamp(17px, 1.8vw, 20px);
+  font-weight: 600;
+  line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -147,13 +147,19 @@
   background: #ffe37b;
   color: #0d2140;
   border-radius: 8px;
-  padding: 1px 2px;
+  padding: 1px 5px;
   box-decoration-break: clone;
 }
 .kids-reading .kids-highlight:nth-of-type(3n + 2) {
   background: #a8e5ff;
 }
 .kids-reading .kids-highlight:nth-of-type(3n) {
+  background: #d9c2ff;
+}
+.kids-reading .kids-highlight[data-tone="1"] {
+  background: #a8e5ff;
+}
+.kids-reading .kids-highlight[data-tone="2"] {
   background: #d9c2ff;
 }
 .kids-reading .kids-topic-visual {
@@ -190,14 +196,14 @@
   gap: 6px;
   width: max-content;
   max-width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   margin: 12px auto 10px 0;
-  padding: 7px 18px;
+  padding: 9px 20px;
   border: 1px solid #dcd1f5;
   border-radius: 999px;
   background: #eee8ff;
   color: #102344;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
   box-shadow: none;
 }
@@ -288,7 +294,7 @@
   box-shadow: 0 5px 12px #254b8a2e;
   color: #102344;
   text-align: center;
-  font-size: clamp(13px, 1.5vw, 16px);
+  font-size: clamp(14px, 1.6vw, 16px);
   font-weight: 800;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -328,7 +334,8 @@
     border-radius: 28px;
   }
   .kids-reading .kids-opening {
-    font-size: 18px;
+    font-size: 20px;
+    line-height: 1.32;
     margin-bottom: 12px;
   }
   .kids-reading .kids-explanation-layout {
@@ -339,22 +346,26 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
   }
   .kids-reading .kids-result-block {
-    margin-bottom: 12px;
+    margin-bottom: 16px;
   }
   .kids-reading .kids-section-title {
-    gap: 5px;
-    font-size: 14px;
+    gap: 7px;
+    font-size: 17px;
     line-height: 1.3;
   }
   .kids-reading .kids-step-bubble {
-    flex-basis: 22px;
-    width: 22px;
-    height: 22px;
-    font-size: 12px;
+    flex-basis: 26px;
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
   }
   .kids-reading .kids-result-paragraphs p {
-    font-size: 14px;
-    line-height: 1.42;
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .kids-reading .kids-result-paragraphs {
+    gap: 11px;
   }
   .kids-reading .kids-topic-visual {
     border-radius: 30px;
@@ -390,13 +401,17 @@
   }
   .kids-reading .kids-related button,
   .kids-reading .kids-preview-topic {
-    min-height: 58px;
-    padding: 8px 5px;
-    font-size: 11px;
+    min-height: 62px;
+    padding: 9px 6px;
+    font-size: 13px;
     flex-direction: column;
   }
   .kids-reading .kids-related button > span {
     font-size: 18px;
+  }
+  .kids-reading .kids-reading-card > button[aria-controls="kids-full-explanation"] {
+    font-size: 14px;
+    min-height: 44px;
   }
 }
 @media (max-width: 340px) {

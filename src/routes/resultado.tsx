@@ -21,7 +21,7 @@ export const Route = createFileRoute("/resultado")({
 });
 type Emphasis = { texto: string; peso: "medium" | "semibold" | "bold" };
 type Block = { nombre: string; contenido: string; tipo?: string; enfasis?: Emphasis[] | undefined };
-function renderEmphasis(text: string, emphasis?: Emphasis[]): ReactNode {
+function renderEmphasis(text: string, emphasis?: Emphasis[], toneOffset = 0): ReactNode {
   if (!emphasis?.length) return text;
   const matches = emphasis
     .flatMap((item) => {
@@ -36,7 +36,7 @@ function renderEmphasis(text: string, emphasis?: Emphasis[]): ReactNode {
     .sort((a, b) => a.start - b.start || b.end - a.end);
   const parts: ReactNode[] = [];
   let cursor = 0;
-  for (const match of matches) {
+  for (const [matchIndex, match] of matches.entries()) {
     if (match.start < cursor) continue;
     if (match.start > cursor) parts.push(text.slice(cursor, match.start));
     const weight =
@@ -46,7 +46,11 @@ function renderEmphasis(text: string, emphasis?: Emphasis[]): ReactNode {
           ? "font-semibold"
           : "font-medium";
     parts.push(
-      <strong key={`${match.start}-${match.end}`} className={`kids-highlight ${weight}`}>
+      <strong
+        key={`${match.start}-${match.end}`}
+        className={`kids-highlight ${weight}`}
+        data-tone={(toneOffset + matchIndex) % 3}
+      >
         {text.slice(match.start, match.end)}
       </strong>,
     );
@@ -238,7 +242,9 @@ function Resultado() {
                     </h2>
                     <div className="kids-result-paragraphs">
                       {step.paragraphs.map((paragraph, i) => (
-                        <p key={i}>{paragraph}</p>
+                        <p key={i}>
+                          {renderEmphasis(paragraph, step.paragraphEmphasis?.[i], index + i)}
+                        </p>
                       ))}
                     </div>
                   </section>
