@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { reconstructSource } from "@/lib/reconstruct.server";
-
 const originalKey = process.env["OPENROUTER_API_KEY"];
+const originalArc = process.env["ARC_ENABLED"];
 const plan = {
   objetivo: "Explicar cómo funciona una órbita",
   requisitos: [
@@ -39,7 +38,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
   if (originalKey === undefined) delete process.env["OPENROUTER_API_KEY"];
   else process.env["OPENROUTER_API_KEY"] = originalKey;
+  if (originalArc === undefined) delete process.env["ARC_ENABLED"];
+  else process.env["ARC_ENABLED"] = originalArc;
+  vi.resetModules();
 });
+async function loadReconstructWithArc() {
+  vi.resetModules();
+  process.env["ARC_ENABLED"] = "true";
+  return import("@/lib/reconstruct.server");
+}
 
 describe("reconstruction without blocking external judge (mock transport)", () => {
   it("keeps ARC and releases locally valid content without a third request", async () => {
@@ -49,6 +56,7 @@ describe("reconstruction without blocking external judge (mock transport)", () =
       .mockResolvedValueOnce(sse(JSON.stringify(plan)))
       .mockResolvedValueOnce(sse(JSON.stringify(explanation)));
     vi.stubGlobal("fetch", transport);
+    const { reconstructSource } = await loadReconstructWithArc();
     const result = await reconstructSource("Explica cómo funciona una órbita");
     expect(result.ok).toBe(true);
     expect(transport).toHaveBeenCalledTimes(2);
@@ -63,6 +71,7 @@ describe("reconstruction without blocking external judge (mock transport)", () =
       .mockResolvedValueOnce(sse(JSON.stringify(plan)))
       .mockResolvedValueOnce(sse("invalid JSON"));
     vi.stubGlobal("fetch", transport);
+    const { reconstructSource } = await loadReconstructWithArc();
     const result = await reconstructSource("Explica cómo funciona una órbita");
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toMatch(/incompleta/);

@@ -128,7 +128,7 @@ function configuredModels() {
   return envModels?.length ? envModels : MODELS;
 }
 const JUDGE_TIMEOUT_MS = 75_000;
-const ARC_ENABLED = process.env["ARC_ENABLED"] !== "false";
+const ARC_ENABLED = process.env["ARC_ENABLED"] === "true";
 
 const ARC_PLAN_RESPONSE_FORMAT = {
   type: "json_schema",

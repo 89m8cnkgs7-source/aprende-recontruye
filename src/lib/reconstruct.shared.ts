@@ -140,7 +140,7 @@ export const QUALITY_LIMITS = {
   maxDiagramLineChars: 40,
   maxParagraphChars: 1_200,
   maxControlledCorrections: 1,
-  openRouterTimeoutMs: 45_000,
+  openRouterTimeoutMs: 90_000,
 } as const;
 
 const normalizeParagraph = (text: string): string =>

@@ -1,13 +1,22 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { reconstructSource } from "@/lib/reconstruct.server";
-
 const originalKey = process.env["OPENROUTER_API_KEY"];
+const originalArc = process.env["ARC_ENABLED"];
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.resetModules();
   if (originalKey === undefined) delete process.env["OPENROUTER_API_KEY"];
   else process.env["OPENROUTER_API_KEY"] = originalKey;
+  if (originalArc === undefined) delete process.env["ARC_ENABLED"];
+  else process.env["ARC_ENABLED"] = originalArc;
 });
+
+async function loadReconstruct(arc: boolean) {
+  vi.resetModules();
+  if (arc) process.env["ARC_ENABLED"] = "true";
+  else delete process.env["ARC_ENABLED"];
+  return import("@/lib/reconstruct.server");
+}
 
 describe("reconstruction shared deadline (mock transport)", () => {
   it("does not start generation after ARC consumes the global 180 seconds", async () => {
@@ -27,6 +36,8 @@ describe("reconstruction shared deadline (mock transport)", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(console, "info").mockImplementation(() => undefined);
 
+    process.env["ARC_ENABLED"] = "true";
+    const { reconstructSource } = await loadReconstruct(true);
     const result = await reconstructSource("Texto de prueba sobre un concepto");
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toMatch(/180 segundos/);
@@ -73,6 +84,8 @@ describe("reconstruction shared deadline (mock transport)", () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(console, "info").mockImplementation(() => undefined);
 
+    process.env["ARC_ENABLED"] = "true";
+    const { reconstructSource } = await loadReconstruct(true);
     const first = await reconstructSource("Texto de prueba");
     expect(first.ok).toBe(true);
     const secondBody = JSON.parse(String(transport.mock.calls[1]?.[1]?.body));
@@ -104,6 +117,8 @@ describe("reconstruction shared deadline (mock transport)", () => {
     vi.stubGlobal("fetch", transport);
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.spyOn(console, "info").mockImplementation(() => undefined);
+    process.env["ARC_ENABLED"] = "true";
+    const { reconstructSource } = await loadReconstruct(true);
     const result = await reconstructSource("Texto");
     expect(result.ok).toBe(true);
   });
@@ -115,6 +130,7 @@ describe("reconstruction shared deadline (mock transport)", () => {
       vi.fn(async () => new Response("per-day limit", { status: 429 })),
     );
     vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const { reconstructSource } = await loadReconstruct(false);
     const daily = await reconstructSource("Texto");
     expect(daily.ok).toBe(false);
     if (!daily.ok) expect(daily.error).toContain("límite diario");

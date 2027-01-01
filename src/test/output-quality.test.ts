@@ -143,7 +143,7 @@ describe("APRENDE mandatory output protocol", () => {
   it("limits additional corrections and request time", () => {
     expect(QUALITY_LIMITS.maxControlledCorrections).toBe(1);
 
-    expect(QUALITY_LIMITS.openRouterTimeoutMs).toBeLessThanOrEqual(45_000);
+    expect(QUALITY_LIMITS.openRouterTimeoutMs).toBe(90_000);
   });
 
   it("cleans invalid emphasis and empty metadata locally", () => {
