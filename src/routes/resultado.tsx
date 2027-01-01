@@ -1,4 +1,4 @@
-import "@/kids-result-final.css";
+﻿import "@/kids-result-final.css";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight, Copy, Download, Check } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -145,7 +145,13 @@ function Resultado() {
   const nextQuestion = topics[0] ?? result.titulo;
   const blocks: Block[] = result.bloques.filter((b) => b.contenido.trim());
   const narrative = blocks.filter((b) => b.tipo !== "diagrama");
-  const summarySteps = buildResultSummary(result, opening);
+  const summarySteps = buildResultSummary(result, opening)
+    .slice(0, 3)
+    .map((step) => ({
+      ...step,
+      paragraphs: step.paragraphs.slice(0, 1),
+      paragraphEmphasis: step.paragraphEmphasis?.slice(0, 1),
+    }));
   const copiedText = buildResultText({ displayQuestion, result, opening });
   function explore(question: string) {
     setMode("buscar");
