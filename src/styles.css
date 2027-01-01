@@ -132,6 +132,23 @@ body {
     0 8px 20px color-mix(in oklab, var(--foreground) 18%, transparent);
 }
 
+@font-face {
+  font-family: "Baloo 2";
+  src: url("./assets/fonts/Baloo2-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Fredoka";
+  src: url("./assets/fonts/Fredoka-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 300 700;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -168,6 +185,25 @@ a:focus-visible {
   color: var(--kids-ink);
   background: var(--kids-teal);
   overflow: hidden;
+}
+
+.kids-home .kids-headline,
+.kids-home .kids-welcome p,
+.kids-reading .kids-result-title,
+.kids-reading .kids-section-title,
+.kids-reading .kids-related h2 {
+  font-family: "Baloo 2", "Fredoka", sans-serif;
+}
+
+.kids-home .kids-headline,
+.kids-home .kids-welcome p,
+.kids-reading .kids-related h2 {
+  font-weight: 800;
+}
+
+.kids-reading .kids-result-title,
+.kids-reading .kids-section-title {
+  font-weight: 700;
 }
 .kids-world {
   position: fixed;

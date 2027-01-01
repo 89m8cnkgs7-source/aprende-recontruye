@@ -74,7 +74,7 @@ function TopicVisual({ title, generated }: { title: string; generated: string | 
   );
 }
 function Resultado() {
-  const { outcome, pdfFile, query, mode, setPendingSearch, setQuery, setMode, setPdfContext, setOutcome } =
+  const { outcome, pdfFile, query, mode, setPendingSearch, setQuery, setMode, setPdfContext } =
     useAprendeSession();
   const navigate = Route.useNavigate();
   const [copied, setCopied] = useState(false);
@@ -82,22 +82,6 @@ function Resultado() {
   const [expanded, setExpanded] = useState(false);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
   const [imageConfigured, setImageConfigured] = useState<boolean | null>(null);
-  const [fixtureRequested, setFixtureRequested] = useState(false);
-  useEffect(() => {
-    if (
-      import.meta.env.DEV &&
-      new URLSearchParams(window.location.search).get("fixture") === "kids"
-    ) {
-      setFixtureRequested(true);
-    }
-  }, []);
-  useEffect(() => {
-    if (!fixtureRequested || outcome) return;
-    const fixtureModulePath = "/src/test/result-fixture.ts";
-    void import(/* @vite-ignore */ fixtureModulePath).then(({ kidsResultFixture }) => {
-      setOutcome({ result: kidsResultFixture, truncated: false });
-    });
-  }, [fixtureRequested, outcome, setOutcome]);
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, []);
@@ -155,9 +139,6 @@ function Resultado() {
   useEffect(() => {
     if (outcome) setPdfContext({ displayQuestion, opening, generatedImage });
   }, [outcome, displayQuestion, opening, generatedImage, setPdfContext]);
-  if (!outcome && import.meta.env.DEV) {
-    return <main className="kids-reading min-h-screen" aria-busy="true" />;
-  }
   if (!outcome) return <Navigate to="/" replace />;
   const result = outcome.result;
   const topics = relatedTopics(result);
