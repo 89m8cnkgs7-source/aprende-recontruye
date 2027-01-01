@@ -28,9 +28,9 @@ const result = {
 };
 
 describe("result summary and copied text", () => {
-  it("excludes meta closing and the opening phrase duplicated in step one", () => {
+  it("includes meta closing and removes the opening phrase duplicated in step one", () => {
     const summary = buildResultSummary(result, "El Sol calienta el agua.");
-    expect(summary.flatMap((step) => step.paragraphs).join(" ")).not.toContain("Este cierre meta");
+    expect(summary.flatMap((step) => step.paragraphs).join(" ")).toContain("Este cierre meta");
     expect(summary[0]?.paragraphs[0]).not.toContain("El Sol calienta el agua.");
     expect(summary[0]?.paragraphs[0]).toContain("Después se evapora.");
   });
@@ -54,6 +54,6 @@ describe("result summary and copied text", () => {
     expect(summary.flatMap((step) => step.paragraphEmphasis ?? []).flat()).not.toContain(
       expect.objectContaining({ texto: "El Sol" }),
     );
-    expect(summary.flatMap((step) => step.paragraphs).join(" ")).not.toContain("Este cierre meta");
+    expect(summary.flatMap((step) => step.paragraphs).join(" ")).toContain("Este cierre meta");
   });
 });
