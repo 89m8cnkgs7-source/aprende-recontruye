@@ -4,7 +4,39 @@ import { MAX_SOURCE_CHARS, reconstructionSchema, type ReconstructResult } from "
 
 const blockSchema = z.object({ contenido: z.string().min(1), nombre: z.string().optional(), pausa: z.string().optional(), enfasis: z.array(z.object({ texto: z.string(), peso: z.string().optional() })).optional() });
 const outputSchema = z.object({ titulo: z.string().min(1), bloques: z.array(blockSchema).min(1).max(24) });
-const apiSchema = z.object({ choices: z.array(z.object({ finish_reason: z.string().nullable().optional(), message: z.object({ content: z.string().nullable().optional() }) })).min(1) });
+const textPartSchema = z.object({ type: z.string().optional(), text: z.string().optional() });
+const apiSchema = z.object({
+  choices: z.array(z.object({
+    finish_reason: z.string().nullable().optional(),
+    message: z.object({
+      content: z.union([z.string(), z.array(textPartSchema), z.null()]).optional(),
+    }),
+  })).min(1),
+});
+
+export type KidsOpenRouterResponse =
+  | { ok: true; text: string; finishReason: string | null }
+  | { ok: false; reason: "unexpected" | "empty" | "truncated" | "filtered" | "tool-call" | "error"; finishReason: string | null };
+
+export function parseKidsOpenRouterResponse(payload: unknown): KidsOpenRouterResponse {
+  const envelope = apiSchema.safeParse(payload);
+  if (!envelope.success) return { ok: false, reason: "unexpected", finishReason: null };
+  const choice = envelope.data.choices[0];
+  const finishReason = choice?.finish_reason ?? null;
+  const content = choice?.message.content;
+  const text = typeof content === "string"
+    ? content
+    : Array.isArray(content)
+      ? content.map((part) => part.text ?? "").join("")
+      : "";
+  if (!text.trim()) return { ok: false, reason: "empty", finishReason };
+  if (finishReason === "length") return { ok: false, reason: "truncated", finishReason };
+  if (finishReason === "content_filter") return { ok: false, reason: "filtered", finishReason };
+  if (finishReason === "tool_calls") return { ok: false, reason: "tool-call", finishReason };
+  if (finishReason === "error") return { ok: false, reason: "error", finishReason };
+  if (finishReason && finishReason !== "stop") return { ok: false, reason: "error", finishReason };
+  return { ok: true, text, finishReason };
+}
 
 export function validateKidsCpcGcpi(value: unknown): { ok: boolean; issues: string[] } {
   const parsed = outputSchema.safeParse(value);
@@ -23,12 +55,29 @@ export function validateKidsCpcGcpi(value: unknown): { ok: boolean; issues: stri
   return { ok: !issues.length, issues };
 }
 
-function parseExplanation(text: string): unknown {
+export function parseKidsExplanation(text: string): unknown {
   const cleaned = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
   try { return JSON.parse(cleaned) as unknown; } catch { /* tolerate code fences */ }
-  const start = cleaned.indexOf("{"); const end = cleaned.lastIndexOf("}");
-  if (start < 0 || end <= start) return null;
-  try { return JSON.parse(cleaned.slice(start, end + 1)) as unknown; } catch { return null; }
+  for (let start = cleaned.indexOf("{"); start >= 0; start = cleaned.indexOf("{", start + 1)) {
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let index = start; index < cleaned.length; index += 1) {
+      const character = cleaned[index];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (character === "\\") escaped = true;
+        else if (character === '"') inString = false;
+        continue;
+      }
+      if (character === '"') inString = true;
+      else if (character === "{") depth += 1;
+      else if (character === "}" && --depth === 0) {
+        try { return JSON.parse(cleaned.slice(start, index + 1)) as unknown; } catch { break; }
+      }
+    }
+  }
+  return null;
 }
 
 function normalizeExplanation(value: unknown) {
@@ -93,17 +142,19 @@ export async function reconstructKidsSource(source: string): Promise<Reconstruct
     stage = "response-json";
     const payload: unknown = await response.json();
     stage = "validation";
-    const envelope = apiSchema.safeParse(payload);
-    if (!envelope.success) return { ok: false, error: "OpenRouter devolvió una respuesta inesperada." };
-    const choice = envelope.data.choices[0];
-    if (!choice?.message.content) {
-      console.error("KIDS_EMPTY_CONTENT", { finishReason: choice?.finish_reason ?? "unknown" });
+    const responseContent = parseKidsOpenRouterResponse(payload);
+    if (!responseContent.ok) {
+      console.error("KIDS_RESPONSE_CONTENT", { reason: responseContent.reason, finishReason: responseContent.finishReason ?? "unknown" });
+      if (responseContent.reason === "unexpected") return { ok: false, error: "OpenRouter devolvió una respuesta inesperada." };
+      if (responseContent.reason === "truncated") return { ok: false, error: "El modelo alcanzó el límite de salida. Prueba otro modelo." };
+      if (responseContent.reason === "filtered") return { ok: false, error: "OpenRouter filtró la respuesta. Prueba otro modelo." };
+      if (responseContent.reason === "tool-call") return { ok: false, error: "El modelo intentó usar una herramienta. Prueba otro modelo." };
       return { ok: false, error: "El modelo no entregó texto. Prueba otro modelo en OPENROUTER_MODELS." };
     }
-    const parsed = parseExplanation(choice.message.content);
+    const parsed = parseKidsExplanation(responseContent.text);
     const quality = validateKidsCpcGcpi(parsed);
     if (!quality.ok) {
-      console.error("KIDS_INVALID_OUTPUT", { issues: quality.issues, finishReason: choice.finish_reason });
+      console.error("KIDS_INVALID_OUTPUT", { issues: quality.issues, finishReason: responseContent.finishReason ?? "unknown" });
       return { ok: false, error: "El modelo entregó una explicación incompleta o sin formato válido." };
     }
     const result = normalizeExplanation(parsed);
