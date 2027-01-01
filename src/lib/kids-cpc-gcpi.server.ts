@@ -2,8 +2,20 @@
 import { KIDS_CPC_GCPI_PROMPT } from "./kids-cpc-gcpi.prompt";
 import { MAX_SOURCE_CHARS, reconstructionSchema, type ReconstructResult } from "./reconstruct.shared";
 
-const blockSchema = z.object({ contenido: z.string().min(1), nombre: z.string().optional(), pausa: z.string().optional(), enfasis: z.array(z.object({ texto: z.string(), peso: z.string().optional() })).optional() });
-const outputSchema = z.object({ titulo: z.string().min(1), bloques: z.array(blockSchema).min(1).max(24) });
+const emphasisSchema = z.object({
+  texto: z.string().trim().min(1),
+  peso: z.enum(["medium", "semibold", "bold"]).optional(),
+});
+const blockSchema = z.object({
+  contenido: z.string().trim().min(1),
+  nombre: z.string().optional(),
+  pausa: z.string().optional(),
+  enfasis: z.array(emphasisSchema).optional(),
+});
+const outputSchema = z.object({
+  titulo: z.string().trim().min(1),
+  bloques: z.array(blockSchema).min(1).max(24),
+});
 const textPartSchema = z.object({ type: z.string().optional(), text: z.string().optional() });
 const apiSchema = z.object({
   choices: z.array(z.object({
@@ -38,9 +50,29 @@ export function parseKidsOpenRouterResponse(payload: unknown): KidsOpenRouterRes
   return { ok: true, text, finishReason };
 }
 
-export function validateKidsCpcGcpi(value: unknown): { ok: boolean; issues: string[] } {
+export type KidsOutputDiagnostic = { code: string; path: string };
+
+export function diagnoseKidsOutput(value: unknown): KidsOutputDiagnostic[] {
   const parsed = outputSchema.safeParse(value);
-  if (!parsed.success) return { ok: false, issues: ["Formato o contenido incompleto"] };
+  if (parsed.success) return [];
+  return parsed.error.issues.map((issue) => ({
+    code: issue.code,
+    path: issue.path.length ? issue.path.join(".") : "root",
+  }));
+}
+
+export function validateKidsCpcGcpi(value: unknown): { ok: boolean; issues: string[]; diagnostics: KidsOutputDiagnostic[] } {
+  const parsed = outputSchema.safeParse(value);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      issues: ["Formato o contenido incompleto"],
+      diagnostics: parsed.error.issues.map((issue) => ({
+        code: issue.code,
+        path: issue.path.length ? issue.path.join(".") : "root",
+      })),
+    };
+  }
   const issues: string[] = [];
   for (const block of parsed.data.bloques) {
     if (block.contenido.length > 8000) {
@@ -52,7 +84,7 @@ export function validateKidsCpcGcpi(value: unknown): { ok: boolean; issues: stri
       }
     }
   }
-  return { ok: !issues.length, issues };
+  return { ok: !issues.length, issues, diagnostics: [] };
 }
 
 export function parseKidsExplanation(text: string): unknown {
@@ -88,7 +120,7 @@ function normalizeExplanation(value: unknown) {
     bloques: parsed.data.bloques.map((block) => ({
       nombre: block.nombre ?? "", tipo: "texto", contenido: block.contenido,
       pausa: block.pausa === "parrafo" || block.pausa === "unidad" || block.pausa === "seccion" ? block.pausa : "ninguna",
-      enfasis: (block.enfasis ?? []).filter((e) => e.texto.trim() && block.contenido.includes(e.texto)).map((e) => ({ texto: e.texto, peso: e.peso === "bold" || e.peso === "medium" ? e.peso : "semibold" })),
+      enfasis: (block.enfasis ?? []).filter((e) => block.contenido.includes(e.texto)).map((e) => ({ texto: e.texto, peso: e.peso ?? "semibold" })),
     })),
   });
   return compatible.success ? compatible.data : null;
@@ -154,7 +186,12 @@ export async function reconstructKidsSource(source: string): Promise<Reconstruct
     const parsed = parseKidsExplanation(responseContent.text);
     const quality = validateKidsCpcGcpi(parsed);
     if (!quality.ok) {
-      console.error("KIDS_INVALID_OUTPUT", { issues: quality.issues, finishReason: responseContent.finishReason ?? "unknown" });
+      console.error("KIDS_INVALID_OUTPUT", {
+        issues: quality.issues,
+        diagnostics: quality.diagnostics,
+        parseStatus: parsed === null ? "invalid_json_or_extraction" : "parsed",
+        finishReason: responseContent.finishReason ?? "unknown",
+      });
       return { ok: false, error: "El modelo entregó una explicación incompleta o sin formato válido." };
     }
     const result = normalizeExplanation(parsed);

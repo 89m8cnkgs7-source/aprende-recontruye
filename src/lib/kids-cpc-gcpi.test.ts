@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  diagnoseKidsOutput,
   parseKidsExplanation,
   parseKidsOpenRouterResponse,
   validateKidsCpcGcpi,
@@ -10,6 +11,24 @@ describe("CPC GCPI quality gate estructural", () => {
   it("acepta bloques de lectura compatibles", () => expect(validateKidsCpcGcpi(valid).ok).toBe(true));
   it("rechaza énfasis que no existe en el texto", () => expect(validateKidsCpcGcpi({ ...valid, bloques: [{ ...valid.bloques[0], enfasis: [{ texto: "inventado", peso: "bold" }] }] }).ok).toBe(false));
   it("rechaza explicaciones vacías", () => expect(validateKidsCpcGcpi({ titulo: "", bloques: [] }).ok).toBe(false));
+  it("rechaza título o contenido solo con espacios", () => {
+    expect(validateKidsCpcGcpi({ titulo: "   ", bloques: [{ contenido: "El agua sube." }] }).ok).toBe(false);
+    expect(validateKidsCpcGcpi({ titulo: "La lluvia", bloques: [{ contenido: "   " }] }).ok).toBe(false);
+  });
+  it("rechaza peso de énfasis desconocido", () => {
+    expect(validateKidsCpcGcpi({
+      titulo: "La lluvia",
+      bloques: [{ contenido: "El agua sube.", enfasis: [{ texto: "agua", peso: "strong" }] }],
+    }).ok).toBe(false);
+  });
+  it("diagnostica ruta y código Zod sin contenido", () => {
+    expect(diagnoseKidsOutput({ titulo: "La lluvia", bloques: [{ contenido: 42 }] })).toEqual([
+      { code: "invalid_type", path: "bloques.0.contenido" },
+    ]);
+    expect(diagnoseKidsOutput({ titulo: "La lluvia" })).toEqual([
+      { code: "invalid_type", path: "bloques" },
+    ]);
+  });
 });
 
 describe("OpenRouter response adapter", () => {
@@ -50,5 +69,11 @@ describe("OpenRouter response adapter", () => {
       titulo: "La lluvia",
       bloques: [{ contenido: "El agua sube." }],
     });
+  });
+  it("returns null for invalid JSON and missing fields remain diagnosable", () => {
+    expect(parseKidsExplanation("Texto sin JSON")).toBeNull();
+    expect(diagnoseKidsOutput(parseKidsExplanation('{"titulo":"La lluvia"}'))).toEqual([
+      { code: "invalid_type", path: "bloques" },
+    ]);
   });
 });
