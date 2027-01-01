@@ -211,6 +211,10 @@
   width: 16px;
   height: 16px;
 }
+#kids-full-explanation .kids-result-paragraphs p {
+  font-size: 15px;
+  line-height: 1.45;
+}
 .kids-reading .kids-result-diagram {
   max-width: 100%;
   overflow-x: auto;
@@ -311,7 +315,7 @@
 }
 @media (max-width: 699px) {
   .kids-reading .kids-result-container {
-    padding: 12px 10px 28px;
+    padding: 8px 10px 10px;
   }
   .kids-reading .kids-reading-header {
     grid-template-columns: 42px minmax(0, 1fr) 84px;
@@ -322,50 +326,52 @@
   }
   .kids-reading .kids-result-back,
   .kids-reading .kids-result-actions button {
-    width: 40px;
-    height: 42px;
+    width: 38px;
+    height: 38px;
   }
   .kids-reading .kids-result-title {
-    font-size: clamp(28px, 7.5vw, 36px);
-    margin: 12px 0 17px;
+    font-size: clamp(22px, 6vw, 28px);
+    line-height: 1.08;
+    margin: 4px 0 8px;
   }
   .kids-reading .kids-reading-card {
-    padding: 16px 12px 0;
-    border-radius: 28px;
+    padding: 12px 12px 0;
+    border-radius: 26px;
   }
   .kids-reading .kids-opening {
-    font-size: 20px;
-    line-height: 1.32;
-    margin-bottom: 12px;
+    font-size: clamp(15px, 4vw, 17px);
+    line-height: 1.22;
+    margin-bottom: 8px;
   }
   .kids-reading .kids-explanation-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    gap: 6px;
   }
   .kids-reading .kids-explanation-layout.has-illustration {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
   }
   .kids-reading .kids-result-block {
-    margin-bottom: 16px;
+    margin-bottom: 8px;
   }
   .kids-reading .kids-section-title {
-    gap: 7px;
-    font-size: 17px;
-    line-height: 1.3;
+    gap: 6px;
+    margin-bottom: 3px;
+    font-size: 14px;
+    line-height: 1.2;
   }
   .kids-reading .kids-step-bubble {
-    flex-basis: 26px;
-    width: 26px;
-    height: 26px;
-    font-size: 14px;
+    flex-basis: 21px;
+    width: 21px;
+    height: 21px;
+    font-size: 12px;
   }
   .kids-reading .kids-result-paragraphs p {
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: 13px;
+    line-height: 1.28;
     font-weight: 600;
   }
   .kids-reading .kids-result-paragraphs {
-    gap: 11px;
+    gap: 5px;
   }
   .kids-reading .kids-topic-visual {
     border-radius: 30px;
@@ -382,18 +388,19 @@
   }
   .kids-reading .kids-next-adventure {
     grid-template-columns: minmax(86px, 27%) minmax(0, 1fr);
-    margin-top: 8px;
+    margin-top: 2px;
   }
   .kids-reading .kids-next-adventure img {
-    height: 145px;
+    height: 92px;
   }
   .kids-reading .kids-next-adventure button,
   .kids-reading .kids-preview-adventure {
-    min-height: 88px;
-    padding: 12px;
+    min-height: 60px;
+    padding: 10px 12px;
     border-width: 4px;
-    border-radius: 28px;
-    font-size: 15px;
+    border-radius: 24px;
+    font-size: 13px;
+    line-height: 1.2;
   }
   .kids-reading .kids-related > div {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -410,8 +417,41 @@
     font-size: 18px;
   }
   .kids-reading .kids-reading-card > button[aria-controls="kids-full-explanation"] {
-    font-size: 14px;
-    min-height: 44px;
+    min-height: 36px;
+    margin: 8px 0 4px;
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+  .kids-reading .kids-highlight {
+    padding: 0 4px;
+    border-radius: 6px;
+  }
+}
+@media (min-width: 700px) {
+  .kids-reading .kids-result-container {
+    padding-top: 10px;
+    padding-bottom: 18px;
+  }
+  .kids-reading .kids-result-title {
+    margin: 8px 0 12px;
+  }
+  .kids-reading .kids-reading-card {
+    padding-top: 18px;
+  }
+  .kids-reading .kids-opening {
+    margin-bottom: 12px;
+  }
+  .kids-reading .kids-result-block {
+    margin-bottom: 12px;
+  }
+  .kids-reading .kids-section-title {
+    margin-bottom: 5px;
+  }
+  .kids-reading .kids-result-paragraphs {
+    gap: 7px;
+  }
+  .kids-reading .kids-next-adventure {
+    margin-top: 2px;
   }
 }
 @media (max-width: 340px) {

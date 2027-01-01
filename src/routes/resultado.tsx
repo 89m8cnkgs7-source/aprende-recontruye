@@ -81,7 +81,6 @@ function Resultado() {
   const [expanded, setExpanded] = useState(false);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
   const [imageConfigured, setImageConfigured] = useState<boolean | null>(null);
-  const [feedback, setFeedback] = useState<"yes" | "no" | null>(null);
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, []);
@@ -297,31 +296,6 @@ function Resultado() {
                   </section>
                 ))}
             </div>
-            <section
-              className="kids-feedback mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent/40 px-4 py-3 text-sm text-foreground"
-              aria-label="Valorar la explicación"
-            >
-              <p>¿Te ayudó esta explicación?</p>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  className="rounded-full border border-border bg-background px-4 py-2 font-semibold hover:bg-accent"
-                  onClick={() => setFeedback("yes")}
-                >
-                  Sí
-                </button>
-                <button
-                  type="button"
-                  className="rounded-full border border-border bg-background px-4 py-2 font-semibold hover:bg-accent"
-                  onClick={() => setFeedback("no")}
-                >
-                  No
-                </button>
-              </div>
-              <p role="status" aria-live="polite" className="basis-full text-xs">
-                {feedback && "Gracias por tu respuesta."}
-              </p>
-            </section>
             <div className="kids-next-adventure">
               <img
                 src="/assets/kids/kids-explorer-pointing.webp"
@@ -338,17 +312,6 @@ function Resultado() {
               </button>
             </div>
           </div>
-          <section className="kids-related" aria-label="También puedes explorar">
-            <h2>También puedes explorar:</h2>
-            <div>
-              {topics.map((question, i) => (
-                <button type="button" key={question} onClick={() => explore(question)}>
-                  <span aria-hidden="true">{["☁️", "☀️", "🌱"][i % 3]}</span>
-                  {question}
-                </button>
-              ))}
-            </div>
-          </section>
         </article>
       </div>
     </main>
