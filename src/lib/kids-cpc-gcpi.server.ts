@@ -35,6 +35,23 @@ function normalizeExplanation(value: unknown) {
   return compatible.success ? compatible.data : null;
 }
 
+// Log only bounded error classifications, never request headers, API keys, prompts or response bodies.
+function safeFailure(error: unknown): { name: string; message: string; causeName: string; causeMessage: string } {
+  const item = error instanceof Error ? error : null;
+  const cause = item?.cause instanceof Error ? item.cause : null;
+  const classify = (message: string): string => {
+    const value = message.toLowerCase();
+    if (value.includes("fetch failed")) return "fetch failed";
+    if (value.includes("network")) return "network failure";
+    if (value.includes("timeout") || value.includes("timed out")) return "timeout";
+    if (value.includes("certificate") || value.includes("tls") || value.includes("ssl")) return "TLS/certificate failure";
+    if (value.includes("dns") || value.includes("enotfound")) return "DNS resolution failure";
+    if (value.includes("abort")) return "aborted";
+    return "other (details withheld)";
+  };
+  return { name: item?.name ?? typeof error, message: classify(item?.message ?? ""), causeName: cause?.name ?? "none", causeMessage: classify(cause?.message ?? "") };
+}
+
 export async function reconstructKidsSource(source: string): Promise<ReconstructResult> {
   const content = source.trim();
   if (!content) return { ok: false, error: "Escribe una pregunta o un tema." };
@@ -45,6 +62,7 @@ export async function reconstructKidsSource(source: string): Promise<Reconstruct
   const models = configured?.length ? configured : ["nvidia/nemotron-3.5-super-vl:free"];
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 90000);
+  let stage: "request" | "response-json" | "validation" = "request";
   try {
     const response = await fetch("https://<scrubbed-url-domain>/api/v1/chat/completions", {
       method: "POST", signal: controller.signal,
@@ -62,7 +80,9 @@ export async function reconstructKidsSource(source: string): Promise<Reconstruct
       if (response.status === 404) return { ok: false, error: "El modelo no está disponible. Revisa OPENROUTER_MODELS." };
       return { ok: false, error: `OpenRouter devolvió HTTP ${response.status}.` };
     }
+    stage = "response-json";
     const payload: unknown = await response.json();
+    stage = "validation";
     const envelope = apiSchema.safeParse(payload);
     if (!envelope.success) return { ok: false, error: "OpenRouter devolvió una respuesta inesperada." };
     const choice = envelope.data.choices[0];
@@ -80,7 +100,7 @@ export async function reconstructKidsSource(source: string): Promise<Reconstruct
     if (!result) return { ok: false, error: "No se pudo mostrar la explicación." };
     return { ok: true, result, truncated: false };
   } catch (error) {
-    console.error("KIDS_CPC_GCPI_ERROR", error instanceof Error ? error.name : "unknown");
-    return { ok: false, error: controller.signal.aborted ? "La generación superó los 90 segundos." : "Falló la conexión con OpenRouter." };
+    console.error("KIDS_CPC_GCPI_DIAGNOSTIC", { stage, aborted: controller.signal.aborted, ...safeFailure(error) });
+    return { ok: false, error: controller.signal.aborted ? "La generación superó los 90 segundos." : `Falló la conexión con OpenRouter (etapa: ${stage}).` };
   } finally { clearTimeout(timer); }
 }
