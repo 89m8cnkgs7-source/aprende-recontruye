@@ -145,13 +145,7 @@ function Resultado() {
   const nextQuestion = topics[0] ?? result.titulo;
   const blocks: Block[] = result.bloques.filter((b) => b.contenido.trim());
   const narrative = blocks.filter((b) => b.tipo !== "diagrama");
-  const summarySteps = buildResultSummary(result, opening)
-    .slice(0, 3)
-    .map((step) => ({
-      ...step,
-      paragraphs: step.paragraphs.slice(0, 1),
-      paragraphEmphasis: step.paragraphEmphasis?.slice(0, 1),
-    }));
+  const summarySteps = buildResultSummary(result, opening);
   const copiedText = buildResultText({ displayQuestion, result, opening });
   function explore(question: string) {
     setMode("buscar");
