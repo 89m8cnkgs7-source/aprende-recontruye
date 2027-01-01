@@ -1,4 +1,4 @@
-import type { Reconstruction } from "./reconstruct.shared";
+﻿import type { Reconstruction } from "./reconstruct.shared";
 
 export type Emphasis = { texto: string; peso: "medium" | "semibold" | "bold" };
 type Block = {
@@ -25,7 +25,7 @@ function isMetaClosing(block: Block): boolean {
 
 export function buildResultSummary(result: Reconstruction, opening: string): ResultSummaryStep[] {
   const narrative = result.bloques.filter(
-    (block) => block.tipo !== "diagrama" && block.contenido.trim() && !isMetaClosing(block),
+    (block) => block.tipo !== "diagrama" && block.contenido.trim() && !isMetaClosing({ nombre: block.nombre, contenido: block.contenido, tipo: block.tipo, ...(block.enfasis ? { enfasis: block.enfasis } : {}) }),
   );
   const first = narrative[0];
   const cleanFirst =
@@ -76,3 +76,4 @@ export function buildResultText({
     .filter(Boolean)
     .join("\n\n");
 }
+

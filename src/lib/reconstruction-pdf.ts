@@ -1,4 +1,4 @@
-import type { PDFFont, PDFPage, RGB } from "pdf-lib";
+﻿import type { PDFFont, PDFPage, PDFImage, RGB } from "pdf-lib";
 
 import type { Reconstruction } from "./reconstruct.shared";
 
@@ -19,7 +19,7 @@ function clean(text: string): string {
   return text.replace(/\r/g, "").replace(/\t/g, "    ");
 }
 
-function hex(rgb: (hex: string) => RGB, value: string): RGB {
+function hex(rgb: (red: number, green: number, blue: number) => RGB, value: string): RGB {
   const raw = value.replace("#", "");
   return rgb(
     parseInt(raw.slice(0, 2), 16) / 255,
@@ -196,7 +196,7 @@ export async function buildReconstructionPdf(
   } catch {
     avatar = undefined;
   }
-  let bookImage;
+  let bookImage: PDFImage | undefined;
   try {
     const response = await fetch("/assets/kids/kids-book-red.png");
     if (response.ok) bookImage = await doc.embedPng(await response.arrayBuffer());
@@ -204,7 +204,7 @@ export async function buildReconstructionPdf(
     bookImage = undefined;
   }
 
-  let page: PDFPage;
+  let page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
   let y = 0;
   const drawBrand = (target: PDFPage, top: number) => {
     const bookX = MARGIN;
@@ -403,7 +403,7 @@ export async function buildReconstructionPdf(
             y: lineY - 2,
             width: matchWidth,
             height: 15,
-            color: toneColors[toneIndex % 3],
+            color: toneColors[toneIndex % 3] ?? white,
           });
           toneIndex++;
           cursor = match.end;
@@ -448,3 +448,4 @@ export async function buildReconstructionPdf(
   const bytes = await doc.save();
   return new Blob([new Uint8Array(bytes)], { type: "application/pdf" });
 }
+
