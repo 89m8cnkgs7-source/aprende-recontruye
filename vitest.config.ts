@@ -13,4 +13,9 @@ export default defineConfig({
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
   },
+  server: {
+    // Vitest serves font assets from node_modules; keep the fs check permissive in sandboxes where
+    // node_modules is a symlink outside the project root.
+    fs: { strict: false },
+  },
 });
