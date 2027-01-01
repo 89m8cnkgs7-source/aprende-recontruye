@@ -8,6 +8,7 @@ import { relatedTopics } from "@/lib/kids-topics";
 import { deliverFile } from "@/lib/download";
 import { pdfFileName } from "@/lib/reconstruction-pdf";
 import { buildResultSummary, buildResultText } from "@/lib/result-text";
+import { KidsBookIcon } from "@/components/kids-book-icon";
 
 export const Route = createFileRoute("/resultado")({
   head: () => ({
@@ -169,7 +170,7 @@ function Resultado() {
             <ArrowLeft aria-hidden="true" />
           </Link>
           <span className="kids-brand">
-            <span aria-hidden="true">📖</span> APRENDE{" "}
+            <KidsBookIcon /> APRENDE{" "}
             <span className="kids-word">
               <i>K</i>
               <i>i</i>
@@ -298,11 +299,10 @@ function Resultado() {
             </div>
             <div className="kids-next-adventure">
               <img
-                src="/assets/kids/kids-explorer-pointing.webp"
+                src="/assets/kids/kids-explorer-pointing.png"
                 alt="Tu compañero explorador"
-                width={1024}
-                height={1536}
-                loading="lazy"
+                width={400}
+                height={600}
               />
               <button type="button" onClick={() => explore(nextQuestion)}>
                 <span>

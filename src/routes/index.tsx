@@ -7,6 +7,7 @@ import { useAprendeSession, type Mode } from "@/lib/aprende-session";
 import { reconstruct } from "@/lib/reconstruct.functions";
 import { MAX_INPUT_CHARS } from "@/lib/reconstruct.shared";
 import { KIDS_TOPICS } from "@/lib/kids-topics";
+import { KidsBookIcon } from "@/components/kids-book-icon";
 
 const TAGLINE = "Explora, pregunta y comprende";
 const EXAMPLES_KEY = "aprende-kids-home-examples-v1";
@@ -164,7 +165,7 @@ function Index() {
       />
       <div className="kids-home-content">
         <header className="kids-brand">
-          <span aria-hidden="true">📖</span> APRENDE{" "}
+          <KidsBookIcon /> APRENDE{" "}
           <span className="kids-word">
             <i>K</i>
             <i>i</i>

@@ -2,6 +2,7 @@ import "@/kids-result-final.css";
 import "@/kids-preview-fit.css";
 import "@/kids-explorer-bubble.css";
 import "@/kids-explorer-cta.css";
+import { KidsBookIcon } from "@/components/kids-book-icon";
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
@@ -123,7 +124,7 @@ function VistaKids() {
             <ArrowLeft aria-hidden="true" />
           </Link>
           <span className="kids-brand">
-            <span aria-hidden="true">📖</span> APRENDE{" "}
+            <KidsBookIcon /> APRENDE{" "}
             <span className="kids-word">
               <i>K</i>
               <i>i</i>

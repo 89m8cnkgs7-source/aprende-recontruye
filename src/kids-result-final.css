@@ -3,7 +3,8 @@
   min-height: 100svh;
   overflow-x: clip;
   background: linear-gradient(180deg, #073b79, #1268b9 42%, #ddd7ff 84%, #f6f4ff);
-  font-family: "Nunito", ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+  font-family:
+    "Fredoka", ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
 }
 .kids-reading .kids-result-container {
   box-sizing: border-box;
@@ -238,8 +239,10 @@
 .kids-reading .kids-next-adventure img {
   position: relative;
   z-index: 1;
+  display: block;
   width: 100%;
   height: 190px;
+  background: transparent;
   object-fit: contain;
   object-position: center bottom;
 }

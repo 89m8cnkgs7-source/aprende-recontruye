@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => {
     drawCircle: vi.fn(),
     drawImage: vi.fn(),
     drawLine: vi.fn(),
+    drawSvgPath: vi.fn(),
   };
   const doc = {
     registerFontkit: vi.fn(),
