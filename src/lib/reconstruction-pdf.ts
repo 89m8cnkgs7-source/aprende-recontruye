@@ -196,31 +196,44 @@ export async function buildReconstructionPdf(
   } catch {
     avatar = undefined;
   }
+  let bookImage;
+  try {
+    const response = await fetch("/assets/kids/kids-book-red.png");
+    if (response.ok) bookImage = await doc.embedPng(await response.arrayBuffer());
+  } catch {
+    bookImage = undefined;
+  }
 
   let page: PDFPage;
   let y = 0;
   const drawBrand = (target: PDFPage, top: number) => {
     const bookX = MARGIN;
     const bookY = top - 23;
-    target.drawSvgPath("M0 5 C7 1 14 1 20 5 V28 C14 24 7 24 0 28 Z", {
-      x: bookX,
-      y: bookY,
-      scale: 0.7,
-      color: red,
-    });
-    target.drawSvgPath("M2 7 C8 4 14 4 18 7 V24 C13 21 8 21 2 24 Z", {
-      x: bookX,
-      y: bookY,
-      scale: 0.7,
-      color: white,
-    });
-    target.drawSvgPath("M20 5 V28", {
-      x: bookX,
-      y: bookY,
-      scale: 0.7,
-      borderColor: red,
-      borderWidth: 1.2,
-    });
+    if (bookImage) {
+      const height = 27;
+      const width = (bookImage.width / bookImage.height) * height;
+      target.drawImage(bookImage, { x: bookX, y: bookY - 2, width, height });
+    } else {
+      target.drawSvgPath("M0 5 C7 1 14 1 20 5 V28 C14 24 7 24 0 28 Z", {
+        x: bookX,
+        y: bookY,
+        scale: 0.7,
+        color: red,
+      });
+      target.drawSvgPath("M2 7 C8 4 14 4 18 7 V24 C13 21 8 21 2 24 Z", {
+        x: bookX,
+        y: bookY,
+        scale: 0.7,
+        color: white,
+      });
+      target.drawSvgPath("M20 5 V28", {
+        x: bookX,
+        y: bookY,
+        scale: 0.7,
+        borderColor: red,
+        borderWidth: 1.2,
+      });
+    }
     drawFallback(target, "APRENDE", fontFredokaBold, fontBold, 12, white, bookX + 24, top - 18);
     let x = bookX + 78;
     const kidsColors = [

@@ -1,17 +1,30 @@
 /* Scoped APRENDE Kids result layout. */
 .kids-reading {
   min-height: 100svh;
+  min-height: 100dvh;
+  isolation: isolate;
   overflow-x: clip;
-  background: linear-gradient(180deg, #073b79, #1268b9 42%, #ddd7ff 84%, #f6f4ff);
+  background: transparent;
   font-family:
     "Fredoka", ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+}
+.kids-reading::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #073b79, #1268b9 42%, #ddd7ff 84%, #f6f4ff);
 }
 .kids-reading .kids-result-container {
   box-sizing: border-box;
   width: 100%;
   max-width: 980px;
   margin: auto;
-  padding: 16px 16px 36px;
+  padding-top: calc(16px + env(safe-area-inset-top));
+  padding-right: 16px;
+  padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  padding-left: 16px;
 }
 .kids-reading .kids-reading-header {
   display: grid;
@@ -28,9 +41,24 @@
   white-space: nowrap;
   font-size: clamp(19px, 3vw, 30px);
   font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 43, 96, 0.25);
 }
 .kids-reading .kids-brand > span:first-child {
   font-size: 1.1em;
+}
+.kids-reading .kids-book-icon {
+  display: block;
+  width: 1.25em;
+  height: 1.25em;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: transparent;
+  filter: none;
+  pointer-events: none;
+  user-select: none;
+}
+.kids-reading .kids-word i {
+  text-shadow: 0 1px 2px rgba(0, 43, 96, 0.22);
 }
 .kids-reading .kids-result-back,
 .kids-reading .kids-result-actions button {
@@ -318,7 +346,7 @@
 }
 @media (max-width: 699px) {
   .kids-reading .kids-result-container {
-    padding: 8px 10px 10px;
+    padding: calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
   }
   .kids-reading .kids-reading-header {
     grid-template-columns: 42px minmax(0, 1fr) 84px;

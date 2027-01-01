@@ -175,8 +175,6 @@ function Index() {
         </header>
         <div className="kids-welcome">
           <p>
-            ¡Hola!
-            <br />
             ¿Qué quieres
             <br />
             comprender

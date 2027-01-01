@@ -1,9 +1,23 @@
+import { useState } from "react";
+
 export function KidsBookIcon() {
+  const [imageFailed, setImageFailed] = useState(false);
+  if (!imageFailed) {
+    return (
+      <img
+        src="/assets/kids/kids-book-red.png"
+        alt=""
+        aria-hidden="true"
+        className="kids-book-icon"
+        onError={() => setImageFailed(true)}
+      />
+    );
+  }
   return (
     <svg
       viewBox="0 0 40 32"
-      width="1.1em"
-      height="1.1em"
+      width="1.25em"
+      height="1.25em"
       aria-hidden="true"
       focusable="false"
       style={{ flexShrink: 0 }}
