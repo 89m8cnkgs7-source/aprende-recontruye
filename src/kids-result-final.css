@@ -1,4 +1,4 @@
-/* Scoped APRENDE Kids result layout. */
+﻿/* Scoped APRENDE Kids result layout. */
 .kids-reading {
   min-height: 100svh;
   min-height: 100dvh;
@@ -557,3 +557,92 @@
 }
 
 /* APRENDE KIDS READING RESTORE END */
+
+/* KIDS READING FINAL START */
+
+.kids-reading .kids-result-title,
+.kids-reading .kids-section-title {
+  font-family: "Fredoka", "DejaVu Sans", sans-serif;
+  font-weight: 700;
+  line-height: 1.28;
+}
+
+.kids-reading .kids-result-title {
+  font-size: clamp(1.6rem, 3vw, 2.5rem);
+  text-align: center;
+}
+
+.kids-reading .kids-section-title {
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  margin-bottom: 0.8rem;
+}
+
+.kids-reading .kids-opening,
+.kids-reading .kids-result-paragraphs p {
+  font-family: "DejaVu Sans", sans-serif;
+  color: #18304f;
+  font-weight: 400;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+
+.kids-reading .kids-opening {
+  font-size: clamp(1.08rem, 1.7vw, 1.3rem);
+  line-height: 1.75;
+  margin-bottom: 1.6rem;
+}
+
+.kids-reading .kids-result-paragraphs p {
+  font-size: clamp(1rem, 1.5vw, 1.16rem);
+  line-height: 1.78;
+  margin: 0 0 1.15rem;
+}
+
+.kids-reading .kids-result-block {
+  margin-bottom: 1.8rem;
+}
+
+.kids-reading .kids-highlight {
+  font-weight: 700;
+  border-radius: 0.3em;
+  padding-inline: 0.1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.kids-reading .kids-highlight[data-tone="0"] {
+  color: #174b91;
+  background-color: #dceeff;
+}
+
+.kids-reading .kids-highlight[data-tone="1"] {
+  color: #79500a;
+  background-color: #fff0b2;
+}
+
+.kids-reading .kids-highlight[data-tone="2"] {
+  color: #6b378b;
+  background-color: #f0ddff;
+}
+
+@media (max-width: 640px) {
+  .kids-reading .kids-result-title {
+    font-size: 1.65rem;
+  }
+
+  .kids-reading .kids-section-title {
+    font-size: 1.18rem;
+  }
+
+  .kids-reading .kids-opening {
+    font-size: 1.08rem;
+    line-height: 1.7;
+  }
+
+  .kids-reading .kids-result-paragraphs p {
+    font-size: 1rem;
+    line-height: 1.72;
+  }
+}
+
+/* KIDS READING FINAL END */
