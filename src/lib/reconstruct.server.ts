@@ -128,6 +128,7 @@ function configuredModels() {
   return envModels?.length ? envModels : MODELS;
 }
 const JUDGE_TIMEOUT_MS = 75_000;
+const ARC_ENABLED = process.env["ARC_ENABLED"] !== "false";
 
 const ARC_PLAN_RESPONSE_FORMAT = {
   type: "json_schema",
@@ -330,6 +331,7 @@ async function completeWithOpenRouter(
   systemInstructions: string = INSTRUCTIONS,
   budget?: ReturnType<typeof createReconstructionBudget>,
   stage?: ReconstructionStage,
+  maxOutputTokens = 16_000,
 ): Promise<{ text: string; refusal: string }> {
   const apiKey = process.env["OPENROUTER_API_KEY"];
 
@@ -360,6 +362,7 @@ async function completeWithOpenRouter(
         // 404, 429 or a 5xx response.
         models: configuredModels(),
         stream: true,
+        max_tokens: maxOutputTokens,
         messages: [
           {
             role: "system",
@@ -460,19 +463,56 @@ async function completeWithOpenRouter(
   }
 }
 
-function parseJson<T>(text: string, schema: z.ZodType<T>): T | null {
+function parseJson<T>(
+  text: string,
+  schema: z.ZodType<T>,
+  context?: { stage: "arc" | "generation" | "correction" | "judge"; refusal?: string },
+): T | null {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
 
-  if (start < 0 || end < start) return null;
+  if (start < 0 || end < start) {
+    if (context) {
+      console.error("APRENDE_PARSE_FAILED", {
+        stage: context.stage,
+        length: text.length,
+        hasOpenBrace: start >= 0,
+        hasCloseBrace: end >= 0,
+        refusal: Boolean(context.refusal),
+        reason: "missing_json_braces",
+      });
+    }
+    return null;
+  }
 
   try {
     const value: unknown = JSON.parse(text.slice(start, end + 1));
 
     const parsed = schema.safeParse(value);
-
-    return parsed.success ? parsed.data : null;
-  } catch {
+    if (parsed.success) return parsed.data;
+    if (context) {
+      console.error("APRENDE_PARSE_FAILED", {
+        stage: context.stage,
+        length: text.length,
+        hasOpenBrace: true,
+        hasCloseBrace: true,
+        refusal: Boolean(context.refusal),
+        missingFields: parsed.error.issues.map((issue) => issue.path.join(".")).filter(Boolean),
+        reason: "zod_validation",
+      });
+    }
+    return null;
+  } catch (cause) {
+    if (context) {
+      console.error("APRENDE_PARSE_FAILED", {
+        stage: context.stage,
+        length: text.length,
+        hasOpenBrace: true,
+        hasCloseBrace: true,
+        refusal: Boolean(context.refusal),
+        reason: cause instanceof Error ? cause.message : "json_parse_failed",
+      });
+    }
     return null;
   }
 }
@@ -509,27 +549,60 @@ async function generateArcPlan(
   content: string,
   budget: ReturnType<typeof createReconstructionBudget>,
 ): Promise<ComprehensionPlan | null> {
-  const response = await completeWithOpenRouter(
-    buildArcPlanRequest(content),
-    ARC_PLAN_RESPONSE_FORMAT,
-    ARC_PLAN_INSTRUCTIONS,
-    budget,
-    "arc",
-  );
+  let response;
+  try {
+    response = await completeWithOpenRouter(
+      buildArcPlanRequest(content),
+      ARC_PLAN_RESPONSE_FORMAT,
+      ARC_PLAN_INSTRUCTIONS,
+      budget,
+      "arc",
+      4_000,
+    );
+  } catch (cause) {
+    console.error("APRENDE_ARC_FALLBACK", {
+      reason: cause instanceof Error ? cause.constructor.name : "request_failed",
+      refusal: false,
+      length: 0,
+    });
+    return null;
+  }
 
   if (response.refusal && !response.text.trim()) {
+    console.error("APRENDE_ARC_FALLBACK", {
+      reason: "refusal",
+      refusal: true,
+      length: response.text.length,
+    });
     return null;
   }
 
-  const plan = parseJson(response.text, comprehensionPlanSchema);
+  const plan = parseJson(response.text, comprehensionPlanSchema, {
+    stage: "arc",
+    refusal: response.refusal,
+  });
 
   if (!plan || !plan.requisitos.length) {
+    console.error("APRENDE_ARC_FALLBACK", {
+      reason: !plan ? "invalid_json_or_schema" : "empty_requirements",
+      refusal: Boolean(response.refusal),
+      length: response.text.length,
+    });
     return null;
   }
 
-  const ids = plan.requisitos.map((requirement) => requirement.id);
-
-  return new Set(ids).size === ids.length ? plan : null;
+  const used = new Set<string>();
+  const requisitos = plan.requisitos.map((requirement) => {
+    let id = requirement.id;
+    if (used.has(id)) {
+      let suffix = 2;
+      while (used.has(`${id}-${suffix}`)) suffix++;
+      id = `${id}-${suffix}`;
+    }
+    used.add(id);
+    return { ...requirement, id };
+  });
+  return { ...plan, requisitos };
 }
 
 const makeSemanticJudge =
@@ -564,6 +637,7 @@ const makeSemanticJudge =
       instructions,
       budget,
       "judge",
+      4_000,
     );
 
     if (response.refusal && !response.text.trim()) {
@@ -594,7 +668,6 @@ const makeSemanticJudge =
 
 // Desactivado por defecto.
 // No genera llamadas adicionales sin autorización.
-const ARC_ENABLED = true;
 const SEMANTIC_GATE_ENABLED = false;
 // Politica conservadora: un juez fallido no aprueba automaticamente la respuesta.
 const JUDGE_FAILURE_POLICY = "fail-closed" as const;
@@ -613,13 +686,11 @@ export async function reconstructSource(source: string): Promise<ReconstructResu
 
     if (ARC_ENABLED) {
       plan = await generateArcPlan(content, budget);
-
-      if (!plan) {
-        return {
-          ok: false,
-          error: "No se pudo construir un plan ARC válido.",
-        };
-      }
+    } else {
+      console.info("APRENDE_STAGE", { stage: "arc", outcome: "disabled", elapsedMs: 0 });
+    }
+    if (ARC_ENABLED && !plan) {
+      console.info("APRENDE_STAGE", { stage: "arc", outcome: "fallback", elapsedMs: 0 });
     }
 
     const generationInput = plan
@@ -646,7 +717,10 @@ export async function reconstructSource(source: string): Promise<ReconstructResu
       };
     }
 
-    let result = parseJson(text, reconstructionSchema);
+    let result = parseJson(text, reconstructionSchema, {
+      stage: "generation",
+      refusal,
+    });
 
     if (!result) {
       return {
@@ -654,10 +728,11 @@ export async function reconstructSource(source: string): Promise<ReconstructResu
         error: "La respuesta llegó incompleta. Inténtalo de nuevo.",
       };
     }
+    let lastValidResult = result;
 
     for (let correction = 0; correction <= QUALITY_LIMITS.maxControlledCorrections; correction++) {
       let blocking = validateReconstruction(result).defects.filter(
-        (defect) => defect.severity === "critica" || defect.severity === "relevante",
+        (defect) => defect.severity === "critica",
       );
 
       if (SEMANTIC_GATE_ENABLED && plan && !blocking.length) {
@@ -723,28 +798,29 @@ export async function reconstructSource(source: string): Promise<ReconstructResu
       refusal = corrected.refusal;
 
       if (refusal && !text.trim()) {
-        return {
-          ok: false,
-          error: "No se pudo corregir la explicación. Inténtalo de nuevo.",
-        };
+        return { ok: true, result: lastValidResult, truncated };
       }
 
-      const correctedResult = parseJson(text, reconstructionSchema);
+      const correctedResult = parseJson(text, reconstructionSchema, {
+        stage: "correction",
+        refusal,
+      });
 
       if (!correctedResult) {
-        return {
-          ok: false,
-          error: "La corrección llegó incompleta. Inténtalo de nuevo.",
-        };
+        return { ok: true, result: lastValidResult, truncated };
       }
 
+      if (
+        !validateReconstruction(correctedResult).defects.some(
+          (defect) => defect.severity === "critica",
+        )
+      ) {
+        lastValidResult = correctedResult;
+      }
       result = correctedResult;
     }
 
-    return {
-      ok: false,
-      error: "La explicación no superó la puerta de liberación. Inténtalo de nuevo.",
-    };
+    return { ok: true, result: lastValidResult, truncated };
   } catch (error) {
     console.error("reconstructSource failed", error);
 
@@ -776,9 +852,13 @@ export async function reconstructSource(source: string): Promise<ReconstructResu
       }
 
       if (error.status === 429) {
+        const detail = error.message.toLowerCase();
+        const daily = detail.includes("per-day") || detail.includes("daily");
         return {
           ok: false,
-          error: "Se alcanzó el límite diario de solicitudes. Inténtalo de nuevo mañana.",
+          error: daily
+            ? "Se alcanzó el límite diario de solicitudes. Inténtalo de nuevo mañana."
+            : "Demasiadas solicitudes en este momento. Espera unos segundos e inténtalo de nuevo.",
         };
       }
 

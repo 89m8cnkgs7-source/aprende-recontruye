@@ -7,6 +7,7 @@ import { generateIllustration, isIllustrationConfigured } from "@/lib/kids-illus
 import { relatedTopics } from "@/lib/kids-topics";
 import { deliverFile } from "@/lib/download";
 import { pdfFileName } from "@/lib/reconstruction-pdf";
+import { buildResultSummary, buildResultText } from "@/lib/result-text";
 
 export const Route = createFileRoute("/resultado")({
   head: () => ({
@@ -68,7 +69,7 @@ function TopicVisual({ title, generated }: { title: string; generated: string | 
   );
 }
 function Resultado() {
-  const { outcome, pdfFile, query, mode, setPendingSearch, setQuery, setMode } =
+  const { outcome, pdfFile, query, mode, setPendingSearch, setQuery, setMode, setPdfContext } =
     useAprendeSession();
   const navigate = Route.useNavigate();
   const [copied, setCopied] = useState(false);
@@ -122,21 +123,26 @@ function Resultado() {
       cancelled = true;
     };
   }, [outcome, mode, query, imageConfigured]);
+  const displayQuestion = outcome
+    ? mode === "buscar" && query.trim()
+      ? query.trim()
+      : outcome.result.titulo.replace(/\s+/g, " ").trim().slice(0, 110)
+    : "";
+  const firstNarrative = outcome?.result.bloques.find(
+    (block) => block.tipo !== "diagrama" && block.contenido.trim(),
+  );
+  const opening = firstNarrative ? brief(firstNarrative.contenido) : "";
+  useEffect(() => {
+    if (outcome) setPdfContext({ displayQuestion, opening, generatedImage });
+  }, [outcome, displayQuestion, opening, generatedImage, setPdfContext]);
   if (!outcome) return <Navigate to="/" replace />;
   const result = outcome.result;
-  const displayQuestion =
-    mode === "buscar" && query.trim()
-      ? query.trim()
-      : result.titulo.replace(/\s+/g, " ").trim().slice(0, 110);
   const topics = relatedTopics(result);
   const nextQuestion = topics[0] ?? result.titulo;
   const blocks: Block[] = result.bloques.filter((b) => b.contenido.trim());
   const narrative = blocks.filter((b) => b.tipo !== "diagrama");
-  const groupSize = Math.max(1, Math.ceil(narrative.length / 3));
-  const groups = Array.from({ length: Math.ceil(narrative.length / groupSize) }, (_, i) =>
-    narrative.slice(i * groupSize, (i + 1) * groupSize),
-  );
-  const opening = narrative[0] ? brief(narrative[0].contenido) : "";
+  const summarySteps = buildResultSummary(result, opening);
+  const copiedText = buildResultText({ displayQuestion, result, opening });
   function explore(question: string) {
     setMode("buscar");
     setQuery(question);
@@ -145,11 +151,7 @@ function Resultado() {
   }
   async function copyResult() {
     try {
-      await navigator.clipboard.writeText(
-        [result.titulo, ...result.bloques.map((b) => `${b.nombre}\n${b.contenido}`.trim())].join(
-          "\n\n",
-        ),
-      );
+      await navigator.clipboard.writeText(copiedText);
       setError(null);
       setCopied(true);
     } catch {
@@ -222,19 +224,21 @@ function Resultado() {
             {opening && (
               <p className="kids-opening">{renderEmphasis(opening, narrative[0]?.enfasis)}</p>
             )}
-            <div className="kids-explanation-layout">
+            <div
+              className={`kids-explanation-layout ${generatedImage ? "has-illustration" : "no-illustration"}`}
+            >
               <div className="kids-steps">
-                {groups.map((group, index) => (
+                {summarySteps.map((step, index) => (
                   <section className="kids-result-block" key={index}>
                     <h2 className="kids-section-title">
                       <span className="kids-step-bubble" aria-hidden="true">
                         {index + 1}
                       </span>
-                      {group[0]?.nombre.trim() || `Paso ${index + 1}`}
+                      {step.title}
                     </h2>
                     <div className="kids-result-paragraphs">
-                      {group.map((block, i) => (
-                        <p key={i}>{renderEmphasis(brief(block.contenido), block.enfasis)}</p>
+                      {step.paragraphs.map((paragraph, i) => (
+                        <p key={i}>{paragraph}</p>
                       ))}
                     </div>
                   </section>

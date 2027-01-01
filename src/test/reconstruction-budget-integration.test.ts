@@ -37,4 +37,94 @@ describe("reconstruction shared deadline (mock transport)", () => {
       elapsedMs: 180_001,
     });
   });
+
+  it("deduplicates ARC ids and continues when ARC is empty", async () => {
+    process.env["OPENROUTER_API_KEY"] = "test-only-not-a-real-key";
+    const valid = JSON.stringify({
+      titulo: "Prueba",
+      bloques: [{ nombre: "", tipo: "texto", contenido: "Una explicación válida." }],
+    });
+    const generation =
+      "data: " + JSON.stringify({ choices: [{ delta: { content: valid } }] }) + "\n\n";
+    const duplicatePlan = JSON.stringify({
+      objetivo: "Comprender",
+      requisitos: [
+        { id: "R1", descripcion: "Uno", tipo: "fundamento", obligatorio: true },
+        { id: "R1", descripcion: "Dos", tipo: "relacion", obligatorio: true },
+      ],
+    });
+    const emptyPlan = JSON.stringify({ objetivo: "Comprender", requisitos: [] });
+    const transport = vi.fn(async (_url: string, init?: RequestInit) => {
+      const call = transport.mock.calls.length;
+      if (call === 1)
+        return new Response(
+          "data: " + JSON.stringify({ choices: [{ delta: { content: duplicatePlan } }] }) + "\n\n",
+          { status: 200 },
+        );
+      if (call === 2) return new Response(generation, { status: 200 });
+      if (call === 3)
+        return new Response(
+          "data: " + JSON.stringify({ choices: [{ delta: { content: emptyPlan } }] }) + "\n\n",
+          { status: 200 },
+        );
+      return new Response(generation, { status: 200 });
+    });
+    vi.stubGlobal("fetch", transport);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+
+    const first = await reconstructSource("Texto de prueba");
+    expect(first.ok).toBe(true);
+    const secondBody = JSON.parse(String(transport.mock.calls[1]?.[1]?.body));
+    const generationContent = secondBody.messages[1].content;
+    expect(generationContent).toContain('"id":"R1"');
+    expect(generationContent).toContain('"id":"R1-2"');
+
+    const second = await reconstructSource("Otro texto");
+    expect(second.ok).toBe(true);
+  });
+
+  it("keeps the last valid result if correction returns incomplete JSON", async () => {
+    process.env["OPENROUTER_API_KEY"] = "test-only-not-a-real-key";
+    const generation = JSON.stringify({
+      titulo: "",
+      bloques: [{ nombre: "", tipo: "texto", contenido: "Explicación estructuralmente válida." }],
+    });
+    const event = (text: string) =>
+      "data: " + JSON.stringify({ choices: [{ delta: { content: text } }] }) + "\n\n";
+    const transport = vi.fn(async () => {
+      const call = transport.mock.calls.length;
+      if (call === 1)
+        return new Response(event(JSON.stringify({ objetivo: "X", requisitos: [] })), {
+          status: 200,
+        });
+      if (call === 2) return new Response(event(generation), { status: 200 });
+      return new Response(event('{"titulo":'), { status: 200 });
+    });
+    vi.stubGlobal("fetch", transport);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const result = await reconstructSource("Texto");
+    expect(result.ok).toBe(true);
+  });
+
+  it("distinguishes daily 429 from temporary saturation", async () => {
+    process.env["OPENROUTER_API_KEY"] = "test-only-not-a-real-key";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("per-day limit", { status: 429 })),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const daily = await reconstructSource("Texto");
+    expect(daily.ok).toBe(false);
+    if (!daily.ok) expect(daily.error).toContain("límite diario");
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("too many requests", { status: 429 })),
+    );
+    const temporary = await reconstructSource("Texto");
+    expect(temporary.ok).toBe(false);
+    if (!temporary.ok) expect(temporary.error).toContain("Demasiadas solicitudes");
+  });
 });

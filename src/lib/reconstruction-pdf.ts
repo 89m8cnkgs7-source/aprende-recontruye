@@ -55,7 +55,10 @@ export function pdfFileName(title: string): string {
  * standard PDF fonts have no arrows or box characters, which the engine's diagrams use.
  * Browser-only: everything heavy is imported here, inside the call.
  */
-export async function buildReconstructionPdf(result: Reconstruction): Promise<Blob> {
+export async function buildReconstructionPdf(
+  result: Reconstruction,
+  options?: { displayQuestion?: string; opening?: string; generatedImage?: string | null },
+): Promise<Blob> {
   const [{ PDFDocument, rgb }, fontkit, sans, bold, mono] = await Promise.all([
     import("pdf-lib"),
     import("@pdf-lib/fontkit"),
@@ -76,7 +79,8 @@ export async function buildReconstructionPdf(result: Reconstruction): Promise<Bl
 
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit.default);
-  doc.setTitle(result.titulo);
+  const title = options?.displayQuestion ?? result.titulo;
+  doc.setTitle(title);
   doc.setCreator("APRENDE");
   const fontSans = await doc.embedFont(sansBytes, { subset: true });
   const fontBold = await doc.embedFont(boldBytes, { subset: true });
@@ -86,9 +90,30 @@ export async function buildReconstructionPdf(result: Reconstruction): Promise<Bl
   const body = rgb(0.2, 0.2, 0.2);
   const soft = rgb(0.5, 0.5, 0.5);
   const rule = rgb(0.85, 0.85, 0.85);
+  const blue = rgb(0.03, 0.23, 0.47);
+  const card = rgb(0.96, 0.95, 1);
+  let embeddedImage;
+  if (options?.generatedImage?.startsWith("data:image/png;base64,")) {
+    try {
+      const raw = options.generatedImage.slice("data:image/png;base64,".length);
+      const bytes = Uint8Array.from(atob(raw), (char) => char.charCodeAt(0));
+      embeddedImage = await doc.embedPng(bytes);
+    } catch {
+      embeddedImage = undefined;
+    }
+  }
 
   let page: PDFPage = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
-  let y = PAGE_HEIGHT - MARGIN;
+  let y = PAGE_HEIGHT - 30;
+  page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 86, width: PAGE_WIDTH, height: 86, color: blue });
+  page.drawText("A P R E N D E  K I D S", {
+    x: MARGIN,
+    y: PAGE_HEIGHT - 35,
+    size: 10,
+    font: fontBold,
+    color: rgb(1, 1, 1),
+  });
+  y = PAGE_HEIGHT - 105;
   const room = (height: number) => {
     if (y - height < MARGIN) {
       page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
@@ -108,14 +133,57 @@ export async function buildReconstructionPdf(result: Reconstruction): Promise<Bl
     if (text !== "") page.drawText(text, { x, y: y + (lineHeight - size) / 2, size, font, color });
   };
 
-  write("A P R E N D E", fontBold, 8.5, soft, 14);
-  y -= 10;
-  for (const line of wrap(result.titulo, fontBold, 22, CONTENT_WIDTH)) {
-    write(line, fontBold, 22, ink, 29);
+  for (const line of wrap(title, fontBold, 22, CONTENT_WIDTH)) {
+    const width = fontBold.widthOfTextAtSize(line, 22);
+    room(29);
+    y -= 29;
+    page.drawText(line, {
+      x: (PAGE_WIDTH - width) / 2,
+      y: y + 3.5,
+      size: 22,
+      font: fontBold,
+      color: ink,
+    });
+  }
+  if (options?.opening) {
+    room(70);
+    const openingLines = wrap(options.opening, fontBold, 14, CONTENT_WIDTH - 24);
+    const height = Math.max(58, openingLines.length * 20 + 24);
+    y -= height;
+    page.drawRectangle({
+      x: MARGIN,
+      y,
+      width: CONTENT_WIDTH,
+      height,
+      color: card,
+      borderColor: rgb(0.82, 0.78, 0.93),
+      borderWidth: 0.8,
+    });
+    let openingY = y + height - 22;
+    for (const line of openingLines) {
+      page.drawText(line, { x: MARGIN + 12, y: openingY, size: 14, font: fontBold, color: ink });
+      openingY -= 20;
+    }
+  }
+  if (embeddedImage) {
+    room(180);
+    const imageHeight = 150;
+    const imageWidth = Math.min(
+      CONTENT_WIDTH,
+      (embeddedImage.width / embeddedImage.height) * imageHeight,
+    );
+    y -= imageHeight;
+    page.drawImage(embeddedImage, {
+      x: MARGIN + (CONTENT_WIDTH - imageWidth) / 2,
+      y,
+      width: imageWidth,
+      height: imageHeight,
+    });
   }
 
+  let stepNumber = 0;
   for (const bloque of result.bloques) {
-    room(70); // keep a block's name with its first lines
+    room(70);
     y -= 12;
     page.drawLine({
       start: { x: MARGIN, y },
@@ -124,6 +192,17 @@ export async function buildReconstructionPdf(result: Reconstruction): Promise<Bl
       color: rule,
     });
     y -= 8;
+    if (bloque.tipo !== "diagrama") {
+      stepNumber++;
+      page.drawCircle({ x: MARGIN + 10, y: y + 5, size: 10, color: blue });
+      page.drawText(String(stepNumber), {
+        x: MARGIN + 7,
+        y: y + 2,
+        size: 8,
+        font: fontBold,
+        color: rgb(1, 1, 1),
+      });
+    }
     if (bloque.nombre.trim() !== "") {
       write(bloque.nombre, fontBold, 11.5, ink, 16);
       y -= 4;

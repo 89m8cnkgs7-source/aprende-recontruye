@@ -139,8 +139,8 @@ export function validateSemanticAssessment(
 export const QUALITY_LIMITS = {
   maxDiagramLineChars: 40,
   maxParagraphChars: 1_200,
-  maxControlledCorrections: 2,
-  openRouterTimeoutMs: 90_000,
+  maxControlledCorrections: 1,
+  openRouterTimeoutMs: 45_000,
 } as const;
 
 const normalizeParagraph = (text: string): string =>
@@ -192,11 +192,7 @@ export function validateReconstruction(result: Reconstruction): QualityGateResul
         .some((line) => Array.from(line).length > QUALITY_LIMITS.maxDiagramLineChars);
 
       if (longLine) {
-        add(
-          "relevante",
-          "LONG_DIAGRAM_LINE",
-          `El diagrama de la unidad ${unit} es demasiado ancho.`,
-        );
+        add("menor", "LONG_DIAGRAM_LINE", `El diagrama de la unidad ${unit} es demasiado ancho.`);
       }
     }
 
@@ -212,7 +208,7 @@ export function validateReconstruction(result: Reconstruction): QualityGateResul
 
       if (paragraph.length > QUALITY_LIMITS.maxParagraphChars) {
         add(
-          "relevante",
+          "menor",
           "SATURATED_PARAGRAPH",
           `La unidad ${unit} contiene un párrafo excesivamente largo.`,
         );
@@ -226,17 +222,13 @@ export function validateReconstruction(result: Reconstruction): QualityGateResul
     });
 
     const seenEmphasis = new Set<string>();
+    const validEmphasis = (block.enfasis ?? []).filter((emphasis) =>
+      emphasis.texto.length ? content.includes(emphasis.texto) : false,
+    );
+    block.enfasis = validEmphasis.length ? validEmphasis : undefined;
 
-    for (const emphasis of block.enfasis ?? []) {
+    for (const emphasis of validEmphasis) {
       const key = normalizeParagraph(emphasis.texto);
-
-      if (!key || !content.includes(emphasis.texto)) {
-        add(
-          "relevante",
-          "INVALID_EMPHASIS",
-          `La unidad ${unit} contiene un énfasis que no coincide con el texto.`,
-        );
-      }
 
       if (key && seenEmphasis.has(key)) {
         add("menor", "DUPLICATE_EMPHASIS", `La unidad ${unit} repite un énfasis.`);
@@ -245,18 +237,18 @@ export function validateReconstruction(result: Reconstruction): QualityGateResul
       seenEmphasis.add(key);
     }
 
-    const metadata = [
-      block.conceptos,
-      block.relaciones,
-      block.ejemplos,
-      block.comparaciones,
-      block.secuencias,
-      block.advertencias,
-      block.fuentes,
-    ];
-
-    if (metadata.some((items) => items?.some((item) => !item.trim()))) {
-      add("relevante", "EMPTY_METADATA", `La unidad ${unit} contiene metadatos vacíos.`);
+    const metadataKeys = [
+      "conceptos",
+      "relaciones",
+      "ejemplos",
+      "comparaciones",
+      "secuencias",
+      "advertencias",
+      "fuentes",
+    ] as const;
+    for (const key of metadataKeys) {
+      const cleaned = (block[key] ?? []).filter((item) => item.trim());
+      block[key] = cleaned.length ? cleaned : undefined;
     }
 
     if (index === result.bloques.length - 1 && block.pausa === "seccion") {

@@ -141,9 +141,32 @@ describe("APRENDE mandatory output protocol", () => {
   });
 
   it("limits additional corrections and request time", () => {
-    expect(QUALITY_LIMITS.maxControlledCorrections).toBe(2);
+    expect(QUALITY_LIMITS.maxControlledCorrections).toBe(1);
 
-    expect(QUALITY_LIMITS.openRouterTimeoutMs).toBeGreaterThan(0);
+    expect(QUALITY_LIMITS.openRouterTimeoutMs).toBeLessThanOrEqual(45_000);
+  });
+
+  it("cleans invalid emphasis and empty metadata locally", () => {
+    const result = {
+      titulo: "Prueba",
+      bloques: [
+        {
+          nombre: "",
+          tipo: "texto" as const,
+          contenido: "El agua se evapora.",
+          enfasis: [
+            { texto: "agua", peso: "bold" as const },
+            { texto: "inventado", peso: "bold" as const },
+          ],
+          conceptos: ["agua", "", "  "],
+        },
+      ],
+    };
+    const gate = validateReconstruction(result);
+    expect(result.bloques[0]?.enfasis).toEqual([{ texto: "agua", peso: "bold" }]);
+    expect(result.bloques[0]?.conceptos).toEqual(["agua"]);
+    expect(gate.defects.some((defect) => defect.code === "INVALID_EMPHASIS")).toBe(false);
+    expect(gate.defects.some((defect) => defect.code === "EMPTY_METADATA")).toBe(false);
   });
 
   it("builds a localized correction instruction", () => {

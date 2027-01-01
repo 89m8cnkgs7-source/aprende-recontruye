@@ -33,3 +33,13 @@ La generación requiere una clave de API de OpenRouter.
 2. Localmente, copia `.env.example` a `.env` y reemplaza `sk-or-v1-tu-clave` por tu clave.
 3. En Lovable o en el proveedor de despliegue, añade `OPENROUTER_API_KEY` como secreto.
 4. Reinicia el servidor o vuelve a desplegar después de guardar el secreto.
+
+Variables opcionales:
+
+- `OPENROUTER_MODELS`: modelos separados por comas en orden de respaldo.
+  Ejemplo: `modelo-a,modelo-b`. Si falta, se usa
+  `nvidia/nemotron-3.5-super-vl:free`.
+- `ARC_ENABLED`: por defecto está activo. Usa `ARC_ENABLED=false` para el modo
+  rápido de una sola llamada sin plan ARC.
+- `KIDS_IMAGE_MODEL`: modelo de imágenes de OpenRouter. Si falta, el bloque de
+  ilustración se oculta y no se realiza la llamada de generación.

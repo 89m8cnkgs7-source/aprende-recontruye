@@ -254,7 +254,7 @@ function Index() {
                   "Preparando tu explicación...",
                 ][loadingStage]
               }{" "}
-              Puede tardar hasta tres minutos.
+              Esto puede tardar unos momentos.
             </p>
           )}
         </form>

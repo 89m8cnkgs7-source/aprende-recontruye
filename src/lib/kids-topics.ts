@@ -33,7 +33,9 @@ export function relatedTopics(result: Reconstruction): string[] {
   // An existing question must not be embedded inside another question.
   // Use other real exploration examples when no concept metadata is available.
   if (!concepts.length && /^[¿?]/.test(title)) {
-    return KIDS_TOPICS.map(t => t.question).filter(q => q.toLocaleLowerCase("es") !== title.toLocaleLowerCase("es")).slice(0, 3);
+    return KIDS_TOPICS.map((t) => t.question)
+      .filter((q) => q.toLocaleLowerCase("es") !== title.toLocaleLowerCase("es"))
+      .slice(0, 3);
   }
   const focus = concepts[0] ?? title;
   return [

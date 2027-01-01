@@ -11,6 +11,11 @@ export type Outcome = {
 };
 
 type PdfFile = { status: "preparing" } | { status: "ready"; blob: Blob } | { status: "failed" };
+type PdfContext = {
+  displayQuestion: string;
+  opening: string;
+  generatedImage: string | null;
+};
 
 function useSessionState() {
   const [mode, setMode] = useState<Mode>("buscar");
@@ -21,6 +26,7 @@ function useSessionState() {
   const [pdfFile, setPdfFile] = useState<PdfFile>({
     status: "preparing",
   });
+  const [pdfContext, setPdfContext] = useState<PdfContext | null>(null);
 
   useEffect(() => {
     if (!outcome) return;
@@ -28,7 +34,7 @@ function useSessionState() {
     let current = true;
     setPdfFile({ status: "preparing" });
 
-    buildReconstructionPdf(outcome.result)
+    buildReconstructionPdf(outcome.result, pdfContext ?? undefined)
       .then((blob) => {
         if (current) setPdfFile({ status: "ready", blob });
       })
@@ -40,7 +46,7 @@ function useSessionState() {
     return () => {
       current = false;
     };
-  }, [outcome]);
+  }, [outcome, pdfContext]);
 
   return {
     pendingSearch,
@@ -54,6 +60,8 @@ function useSessionState() {
     outcome,
     setOutcome,
     pdfFile,
+    pdfContext,
+    setPdfContext,
   };
 }
 
