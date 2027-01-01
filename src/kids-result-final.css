@@ -85,7 +85,7 @@
   margin: 12px 0 20px;
   text-align: center;
   color: white;
-  font-size: clamp(30px, 4.6vw, 46px);
+  font-size: clamp(28px, 4.6vw, 46px);
   line-height: 1.15;
   font-weight: 900;
   letter-spacing: -0.025em;
@@ -102,7 +102,7 @@
 }
 .kids-reading .kids-reading-card {
   min-width: 0;
-  padding: 26px 26px 0;
+  padding: 16px 26px 0;
   border: 1px solid white;
   border-radius: 36px;
   background: linear-gradient(145deg, #fff, #f6f2ff);
@@ -110,12 +110,11 @@
   overflow: hidden;
 }
 .kids-reading .kids-opening {
-  font-weight: 900;
+  font-weight: 700;
   margin: 0 0 18px;
   color: #101b32;
-  font-size: clamp(21px, 2.6vw, 26px);
+  font-size: clamp(25px, 2.6vw, 26px);
   line-height: 1.35;
-  font-weight: 900;
 }
 .kids-reading .kids-explanation-layout {
   display: grid;
@@ -167,7 +166,7 @@
 .kids-reading .kids-result-paragraphs p {
   margin: 0;
   color: #16233a;
-  font-size: clamp(17px, 1.8vw, 20px);
+  font-size: clamp(21px, 1.8vw, 21px);
   font-weight: 600;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -259,7 +258,7 @@
 }
 .kids-reading .kids-next-adventure {
   display: grid;
-  grid-template-columns: minmax(125px, 28%) minmax(0, 1fr);
+  grid-template-columns: minmax(100px, 28%) minmax(0, 1fr);
   align-items: end;
   gap: 0;
   min-width: 0;
@@ -270,7 +269,7 @@
   z-index: 1;
   display: block;
   width: 100%;
-  height: 190px;
+  height: 108px;
   background: transparent;
   object-fit: contain;
   object-position: center bottom;
@@ -282,15 +281,15 @@
   justify-content: space-between;
   gap: 10px;
   min-width: 0;
-  min-height: 106px;
+  min-height: 52px;
   padding: 16px 18px;
-  border: 5px solid white;
-  border-radius: 36px;
+  border: 2px solid white;
+  border-radius: 30px;
   background: linear-gradient(110deg, #e0e8ff, #e9d5ff);
   box-shadow: 0 7px 17px #887ac347;
   color: #102344;
   text-align: left;
-  font-size: clamp(16px, 1.8vw, 20px);
+  font-size: clamp(12px, 1.8vw, 12px);
   font-weight: 850;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -347,7 +346,7 @@
 }
 @media (max-width: 699px) {
   .kids-reading .kids-result-container {
-    padding: calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+    padding: calc(0px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
   }
   .kids-reading .kids-reading-header {
     grid-template-columns: 42px minmax(0, 1fr) 84px;
@@ -362,16 +361,16 @@
     height: 38px;
   }
   .kids-reading .kids-result-title {
-    font-size: clamp(30px, 9vw, 35px);
+    font-size: clamp(28px, 7.2vw, 28px);
     line-height: 1.08;
     margin: 8px 0 14px;
   }
   .kids-reading .kids-reading-card {
-    padding: 20px 20px 0;
-    border-radius: 30px;
+    padding: 16px 20px 0;
+    border-radius: 26px;
   }
   .kids-reading .kids-opening {
-    font-size: clamp(19px, 5.3vw, 21px);
+    font-size: clamp(25px, 6.4vw, 25px);
     line-height: 1.45;
     margin-bottom: 20px;
   }
@@ -388,7 +387,7 @@
   .kids-reading .kids-section-title {
     gap: 6px;
     margin-bottom: 10px;
-    font-size: 18px;
+    font-size: 21px;
     line-height: 1.25;
   }
   .kids-reading .kids-step-bubble {
@@ -419,19 +418,19 @@
     padding: 9px;
   }
   .kids-reading .kids-next-adventure {
-    grid-template-columns: minmax(86px, 27%) minmax(0, 1fr);
+    grid-template-columns: 100px minmax(0, 1fr);
     margin-top: 2px;
   }
   .kids-reading .kids-next-adventure img {
-    height: 92px;
+    height: 108px;
   }
   .kids-reading .kids-next-adventure button,
   .kids-reading .kids-preview-adventure {
-    min-height: 60px;
+    min-height: 52px;
     padding: 10px 12px;
-    border-width: 4px;
-    border-radius: 24px;
-    font-size: 13px;
+    border-width: 2px;
+    border-radius: 30px;
+    font-size: 12px;
     line-height: 1.2;
   }
   .kids-reading .kids-related > div {
@@ -442,7 +441,7 @@
   .kids-reading .kids-preview-topic {
     min-height: 62px;
     padding: 9px 6px;
-    font-size: 13px;
+    font-size: 12px;
     flex-direction: column;
   }
   .kids-reading .kids-related button > span {
@@ -553,7 +552,7 @@
 }
 
 .kids-reading .kids-opening {
-  font-weight: 900;
+  font-weight: 700;
   font-size: clamp(1.08rem, 1.7vw, 1.3rem);
   line-height: 1.75;
   margin-bottom: 1.6rem;
@@ -594,7 +593,7 @@
 
 @media (max-width: 640px) {
   .kids-reading .kids-result-title {
-    font-size: clamp(30px, 9vw, 35px);
+    font-size: clamp(28px, 7.2vw, 28px);
   }
 
   .kids-reading .kids-section-title {
@@ -602,12 +601,12 @@
   }
 
   .kids-reading .kids-opening {
-    font-size: clamp(1.19rem, 5.3vw, 1.31rem);
+    font-size: clamp(1.56rem, 6.4vw, 1.56rem);
     line-height: 1.45;
   }
 
   .kids-reading .kids-result-paragraphs p {
-    font-size: 1.125rem;
+    font-size: 1.3125rem;
     line-height: 1.55;
   }
 }

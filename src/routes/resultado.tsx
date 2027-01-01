@@ -65,26 +65,7 @@ function brief(text: string) {
   const sentence = normalized.match(/^.+?[.!?](?=\s|$)/);
   return sentence ? sentence[0] : normalized.slice(0, 180) + (normalized.length > 180 ? "…" : "");
 }
-function TopicVisual({
-  title,
-  generated,
-  unavailable,
-}: {
-  title: string;
-  generated: string | null;
-  unavailable: boolean;
-}) {
-  if (!generated && !unavailable) return null;
-  if (unavailable) {
-    return (
-      <figure
-        className="kids-topic-visual kids-image-pending"
-        aria-label={`Ilustración educativa no disponible: ${title}`}
-      >
-        <span>Ilustración no disponible por ahora</span>
-      </figure>
-    );
-  }
+function TopicVisual({ title, generated }: { title: string; generated: string | null }) {
   if (!generated) return null;
   return (
     <figure className="kids-topic-visual" aria-label={`Ilustración educativa: ${title}`}>
@@ -245,10 +226,10 @@ function Resultado() {
           )}
           <div className="kids-reading-card">
             {opening && (
-              <p className="kids-opening">{renderEmphasis(opening, narrative[0]?.enfasis)}</p>
+              <p className="kids-opening">{renderEmphasis(opening, narrative[0]?.enfasis, 1)}</p>
             )}
             <div
-              className={`kids-explanation-layout ${generatedImage || imageConfigured === false ? "has-illustration" : "no-illustration"}`}
+              className={`kids-explanation-layout ${generatedImage ? "has-illustration" : "no-illustration"}`}
             >
               <div className="kids-steps">
                 {summarySteps.map((step, index) => (
@@ -262,18 +243,14 @@ function Resultado() {
                     <div className="kids-result-paragraphs">
                       {step.paragraphs.map((paragraph, i) => (
                         <p key={i}>
-                          {renderEmphasis(paragraph, step.paragraphEmphasis?.[i], index + i)}
+                          {renderEmphasis(paragraph, step.paragraphEmphasis?.[i], index === 0 ? 0 : 2)}
                         </p>
                       ))}
                     </div>
                   </section>
                 ))}
               </div>
-              <TopicVisual
-                title={displayQuestion}
-                generated={generatedImage}
-                unavailable={imageConfigured === false && !generatedImage}
-              />
+              <TopicVisual title={displayQuestion} generated={generatedImage} />
             </div>
             {blocks.some((b) => b.tipo === "diagrama") && (
               <p className="my-3 text-sm font-bold text-foreground">
@@ -313,7 +290,9 @@ function Resultado() {
                           .split(/\n\s*\n/)
                           .filter(Boolean)
                           .map((p, i) => (
-                            <p key={i}>{renderEmphasis(p, block.enfasis)}</p>
+                            <p key={i}>
+                              {renderEmphasis(p, block.enfasis, index === 0 ? 0 : 2)}
+                            </p>
                           ))}
                       </div>
                     )}
@@ -334,17 +313,6 @@ function Resultado() {
                 <ChevronRight aria-hidden="true" />
               </button>
             </div>
-            <section className="kids-related" aria-label="También puedes explorar">
-              <h2>También puedes explorar:</h2>
-              <div>
-                {topics.map((question, index) => (
-                  <button type="button" key={question} onClick={() => explore(question)}>
-                    <span aria-hidden="true">{["☁️", "☀️", "🌱"][index % 3]}</span>
-                    {question}
-                  </button>
-                ))}
-              </div>
-            </section>
           </div>
         </article>
       </div>
