@@ -6,6 +6,7 @@ const emphasisSchema = z.object({
   texto: z.string().trim().min(1),
   peso: z.enum(["medium", "semibold", "bold"]).optional(),
 });
+const emphasisWeightSchema = z.enum(["medium", "semibold", "bold"]);
 const blockSchema = z.object({
   contenido: z.string().trim().min(1),
   nombre: z.string().optional(),
@@ -50,27 +51,114 @@ export function parseKidsOpenRouterResponse(payload: unknown): KidsOpenRouterRes
   return { ok: true, text, finishReason };
 }
 
-export type KidsOutputDiagnostic = { code: string; path: string };
+export type KidsOutputDiagnostic = { code: string; path: string; receivedType?: string };
 
 export function diagnoseKidsOutput(value: unknown): KidsOutputDiagnostic[] {
   const parsed = outputSchema.safeParse(value);
   if (parsed.success) return [];
-  return parsed.error.issues.map((issue) => ({
-    code: issue.code,
-    path: issue.path.length ? issue.path.join(".") : "root",
-  }));
+  return parsed.error.issues.map((issue) => {
+    const path = issue.path.length ? issue.path.join(".") : "root";
+    let receivedType: string | undefined;
+    if (issue.code === "invalid_type") {
+      let current: unknown = value;
+      for (const segment of issue.path) {
+        if (typeof current !== "object" || current === null) {
+          current = undefined;
+          break;
+        }
+        current = (current as Record<PropertyKey, unknown>)[segment as PropertyKey];
+      }
+      receivedType = Array.isArray(current)
+        ? "array"
+        : current === null
+          ? "null"
+          : typeof current;
+    }
+    return { code: issue.code, path, ...(receivedType ? { receivedType } : {}) };
+  });
+}
+
+type NormalizedKidsOutput = {
+  value: unknown;
+  droppedEmphasis: number;
+  receivedTypes: string[];
+};
+
+function receivedType(value: unknown): string {
+  return Array.isArray(value) ? "array" : value === null ? "null" : typeof value;
+}
+
+function normalizeWeight(value: unknown): "medium" | "semibold" | "bold" | null {
+  if (value === undefined || value === null) return "semibold";
+  if (value === "strong") return "bold";
+  const parsed = emphasisWeightSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
+function normalizeEmphasis(value: unknown): { texto: string; peso: "medium" | "semibold" | "bold" } | null {
+  if (typeof value === "string") {
+    const texto = value.trim();
+    return texto ? { texto, peso: "semibold" } : null;
+  }
+  if (Array.isArray(value)) {
+    const texto = typeof value[0] === "string" ? value[0].trim() : "";
+    const peso = normalizeWeight(value[1]);
+    return texto && peso ? { texto, peso } : null;
+  }
+  if (typeof value !== "object" || value === null) return null;
+  const item = value as Record<string, unknown>;
+  const rawText = item["texto"] ?? item["text"] ?? item["phrase"];
+  if (typeof rawText !== "string") return null;
+  const texto = rawText.trim();
+  const peso = normalizeWeight(item["peso"] ?? item["weight"]);
+  return texto && peso ? { texto, peso } : null;
+}
+
+export function normalizeKidsOutput(value: unknown): NormalizedKidsOutput {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return { value, droppedEmphasis: 0, receivedTypes: [] };
+  }
+  const root = value as Record<string, unknown>;
+  if (!Array.isArray(root["bloques"])) {
+    return { value, droppedEmphasis: 0, receivedTypes: [] };
+  }
+  let droppedEmphasis = 0;
+  const receivedTypes: string[] = [];
+  const bloques = root["bloques"].map((rawBlock) => {
+    if (typeof rawBlock !== "object" || rawBlock === null || Array.isArray(rawBlock)) return rawBlock;
+    const block = rawBlock as Record<string, unknown>;
+    if (!Array.isArray(block["enfasis"])) return block;
+    const enfasis = block["enfasis"].flatMap((rawEmphasis) => {
+      receivedTypes.push(receivedType(rawEmphasis));
+      const normalized = normalizeEmphasis(rawEmphasis);
+      if (!normalized) {
+        droppedEmphasis += 1;
+        return [];
+      }
+      const content = typeof block["contenido"] === "string" ? block["contenido"] : "";
+      if (!content.includes(normalized.texto)) {
+        droppedEmphasis += 1;
+        return [];
+      }
+      return [normalized];
+    });
+    return { ...block, enfasis };
+  });
+  return {
+    value: { ...root, bloques },
+    droppedEmphasis,
+    receivedTypes,
+  };
 }
 
 export function validateKidsCpcGcpi(value: unknown): { ok: boolean; issues: string[]; diagnostics: KidsOutputDiagnostic[] } {
-  const parsed = outputSchema.safeParse(value);
+  const normalized = normalizeKidsOutput(value);
+  const parsed = outputSchema.safeParse(normalized.value);
   if (!parsed.success) {
     return {
       ok: false,
       issues: ["Formato o contenido incompleto"],
-      diagnostics: parsed.error.issues.map((issue) => ({
-        code: issue.code,
-        path: issue.path.length ? issue.path.join(".") : "root",
-      })),
+      diagnostics: diagnoseKidsOutput(value),
     };
   }
   const issues: string[] = [];
@@ -113,7 +201,8 @@ export function parseKidsExplanation(text: string): unknown {
 }
 
 function normalizeExplanation(value: unknown) {
-  const parsed = outputSchema.safeParse(value);
+  const normalized = normalizeKidsOutput(value);
+  const parsed = outputSchema.safeParse(normalized.value);
   if (!parsed.success) return null;
   const compatible = reconstructionSchema.safeParse({
     titulo: parsed.data.titulo,
@@ -184,7 +273,8 @@ export async function reconstructKidsSource(source: string): Promise<Reconstruct
       return { ok: false, error: "El modelo no entregó texto. Prueba otro modelo en OPENROUTER_MODELS." };
     }
     const parsed = parseKidsExplanation(responseContent.text);
-    const quality = validateKidsCpcGcpi(parsed);
+    const normalized = normalizeKidsOutput(parsed);
+    const quality = validateKidsCpcGcpi(normalized.value);
     if (!quality.ok) {
       console.error("KIDS_INVALID_OUTPUT", {
         issues: quality.issues,
@@ -194,7 +284,13 @@ export async function reconstructKidsSource(source: string): Promise<Reconstruct
       });
       return { ok: false, error: "El modelo entregó una explicación incompleta o sin formato válido." };
     }
-    const result = normalizeExplanation(parsed);
+    if (normalized.droppedEmphasis || normalized.receivedTypes.some((type) => type !== "object")) {
+      console.error("KIDS_EMPHASIS_NORMALIZED", {
+        dropped: normalized.droppedEmphasis,
+        receivedTypes: normalized.receivedTypes,
+      });
+    }
+    const result = normalizeExplanation(normalized.value);
     if (!result) return { ok: false, error: "No se pudo mostrar la explicación." };
     return { ok: true, result, truncated: false };
   } catch (error) {
