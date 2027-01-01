@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 import { KIDS_CPC_GCPI_PROMPT } from "./kids-cpc-gcpi.prompt";
 import { MAX_SOURCE_CHARS, reconstructionSchema, type ReconstructResult } from "./reconstruct.shared";
 
@@ -9,7 +9,17 @@ const apiSchema = z.object({ choices: z.array(z.object({ finish_reason: z.string
 export function validateKidsCpcGcpi(value: unknown): { ok: boolean; issues: string[] } {
   const parsed = outputSchema.safeParse(value);
   if (!parsed.success) return { ok: false, issues: ["Formato o contenido incompleto"] };
-  const issues = parsed.data.bloques.filter((block) => block.contenido.length > 8000).map(() => "Bloque demasiado largo");
+  const issues: string[] = [];
+  for (const block of parsed.data.bloques) {
+    if (block.contenido.length > 8000) {
+      issues.push("Bloque demasiado largo");
+    }
+    for (const emphasis of block.enfasis ?? []) {
+      if (!emphasis.texto.trim() || !block.contenido.includes(emphasis.texto)) {
+        issues.push("Énfasis inexistente en el contenido");
+      }
+    }
+  }
   return { ok: !issues.length, issues };
 }
 
@@ -104,3 +114,4 @@ export async function reconstructKidsSource(source: string): Promise<Reconstruct
     return { ok: false, error: controller.signal.aborted ? "La generación superó los 90 segundos." : `Falló la conexión con OpenRouter (etapa: ${stage}).` };
   } finally { clearTimeout(timer); }
 }
+
